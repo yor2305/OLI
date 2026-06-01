@@ -7,6 +7,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
 from app.modules.identity.infrastructure.persistence import models  # noqa: F401
+from app.modules.learning.infrastructure.persistence import models as learning_models  # noqa: F401
 from app.shared.db.base import Base
 
 config = context.config

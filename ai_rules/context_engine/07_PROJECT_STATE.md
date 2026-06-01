@@ -91,7 +91,7 @@ Implementación
 
 ## Subfase Actual
 
-Persistencia funcional del dominio Identity: entidades, repositorios, casos de uso, API REST y auditoría.
+Implementación inicial del dominio Learning: catálogo de competencias, persistencia, API REST y pruebas.
 
 ---
 
@@ -362,6 +362,7 @@ Hitos alcanzados:
 * Persistencia funcional del dominio Identity completa: roles, usuarios (con password hashing) y sesiones.
 * API REST funcional: CRUD de usuarios, autenticación (login/logout), catálogo de roles.
 * Frontend Identity conectado con datos reales del backend: registro, login, listado paginado, actualización de estado y sesiones activas.
+* Backend Learning inicial: catálogo de competencias con endpoint de creación/listado, DTOs, validación Pydantic, repositorio SQLAlchemy, migración Alembic y diccionario de datos.
 * Sesión de base de datos con commit automático y rollback en errores.
 * Auditoría de usuarios: tabla `AUD_IDENTITY_USER_LOG` con JSONB para valores previos/nuevos.
 * Correcciones de calidad: naming convention de constraints, CryptContext centralizado, índice compuesto en sesiones, integridad referencial con manejo de IntegrityError.
@@ -515,9 +516,9 @@ Consolidar la primera integración funcional del producto sobre la base técnica
 
 Orden recomendado:
 
-1. Iniciar diseño del dominio Learning (competencias, rutas de aprendizaje y progreso).
+1. Implementar rutas de aprendizaje y progreso sobre el catálogo de competencias.
 2. Implementar auditoría de acciones críticas vía `AUD_IDENTITY_USER_LOG`.
-3. Diseñar estrategia de autorización real para endpoints sensibles de Identity.
+3. Diseñar estrategia de autorización real para endpoints sensibles de Identity y Learning.
 
 ---
 
@@ -579,12 +580,12 @@ El documento será considerado exitoso cuando cualquier agente, conversación o 
 
 Fecha: 2026-06-01
 
-Área: Frontend / Identity
+Área: Backend / Learning
 
-Descripción: Cerrada primera integración funcional frontend-backend del dominio Identity. Modularizada la pantalla Identity en página, componentes y servicio API; conectados registro, login, listado de usuarios, actualización de estado, sesiones activas y cierre de sesión contra endpoints reales del backend. Validado build frontend y regresión backend.
+Descripción: Implementado primer slice backend del dominio Learning con catálogo de competencias. Añadidos entidad de dominio, repositorio, DTOs, casos de uso de creación/listado, endpoints REST, validación Pydantic, modelo SQLAlchemy, migración Alembic, snapshot SQL, diccionario de datos y pruebas unitarias/API.
 
-Commit: `626f4d7` - `[FRONTEND] Conectada interfaz Identity con backend real`
+Commit: `<pendiente>`
 
 Estado: COMPLETADO
 
-Próximo paso: Iniciar diseño del dominio Learning con Event Storming ligero, modelo de competencias, rutas de aprendizaje y progreso.
+Próximo paso: Implementar rutas de aprendizaje y progreso asociados a competencias, manteniendo el principio diagnosticar antes de enseñar.

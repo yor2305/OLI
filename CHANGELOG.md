@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de OLI se registraran en este archivo.
 
+## 2026-06-01
+
+### Added
+
+* Primer slice backend del dominio Learning con catálogo de competencias.
+* Endpoints `POST /api/v1/learning/competences` y `GET /api/v1/learning/competences`.
+* Migración Alembic y snapshot SQL para `REF_LEARNING_COMPETENCE`.
+* Diccionario de datos inicial del dominio Learning.
+* Pruebas unitarias y API para creación/listado de competencias.
+
 ## 2026-05-31
 
 ### Added
