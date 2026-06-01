@@ -572,7 +572,7 @@ Fecha: 2026-06-01
 
 Descripción: Ejecutada autoevaluación profunda de diseño de datos del dominio Identity (modelo lógico/físico, relaciones, índices, consultas y escalabilidad). Endurecida validación de entrada con Pydantic en endpoints de Identity (EmailStr, restricciones de longitud, `extra=forbid`) y paginación/filtros seguros en listado de usuarios (`offset`, `limit`, `status`) para reducir superficie de abuso y mejorar mantenibilidad operativa.
 
-Commit: `<pendiente>`
+Commit: `0a315de` - `[BACKEND] Endurece validacion Identity y filtros seguros`
 
 Estado: COMPLETADO
 
