@@ -1,0 +1,153 @@
+from datetime import datetime, timezone
+from uuid import UUID
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.modules.identity.application.dto.session_dto import SessionDTO
+from app.modules.identity.application.dto.user_dto import UserDTO
+from app.modules.identity.domain.entities import UserStatus
+from app.modules.identity.presentation.routes import (
+    get_authenticate_use_case,
+    get_create_user_use_case,
+    get_end_session_use_case,
+    get_list_users_use_case,
+)
+
+
+class FakeCreateUserUseCase:
+    def execute(self, dto):
+        now = datetime(2026, 6, 1, tzinfo=timezone.utc)
+        return UserDTO(
+            id=UUID("11111111-1111-1111-1111-111111111111"),
+            full_name=dto.full_name,
+            email=dto.email,
+            status=UserStatus.ACTIVE,
+            role_id=dto.role_id,
+            created_at=now,
+            updated_at=now,
+        )
+
+
+class FakeListUsersUseCase:
+    def execute(self, *, offset: int = 0, limit: int = 50, status=None):
+        now = datetime(2026, 6, 1, tzinfo=timezone.utc)
+        users = [
+            UserDTO(
+                id=UUID("11111111-1111-1111-1111-111111111111"),
+                full_name="Ada Lovelace",
+                email="ada@example.com",
+                status=UserStatus.ACTIVE,
+                role_id=UUID("00000000-0000-0000-0000-000000000001"),
+                created_at=now,
+                updated_at=now,
+            )
+        ]
+        if status is not None:
+            users = [u for u in users if u.status == status]
+        return users[offset : offset + limit]
+
+
+class FakeAuthenticateUseCase:
+    def execute(self, email: str, password: str):
+        return SessionDTO(
+            id=UUID("22222222-2222-2222-2222-222222222222"),
+            user_id=UUID("11111111-1111-1111-1111-111111111111"),
+            started_at=datetime(2026, 6, 1, tzinfo=timezone.utc),
+            ended_at=None,
+            is_active=True,
+        )
+
+
+class FakeEndSessionUseCase:
+    def execute(self, session_id: UUID):
+        return SessionDTO(
+            id=session_id,
+            user_id=UUID("11111111-1111-1111-1111-111111111111"),
+            started_at=datetime(2026, 6, 1, tzinfo=timezone.utc),
+            ended_at=datetime(2026, 6, 1, 0, 1, tzinfo=timezone.utc),
+            is_active=False,
+        )
+
+
+def test_create_user_endpoint_returns_201() -> None:
+    app.dependency_overrides[get_create_user_use_case] = FakeCreateUserUseCase
+    client = TestClient(app)
+
+    payload = {
+        "full_name": "Ada Lovelace",
+        "email": "ada@example.com",
+        "password": "secret123",
+        "role_id": "00000000-0000-0000-0000-000000000001",
+    }
+    response = client.post("/api/v1/identity/users", json=payload)
+
+    app.dependency_overrides.clear()
+
+    assert response.status_code == 201
+    assert response.json()["email"] == "ada@example.com"
+
+
+def test_create_user_endpoint_validates_email() -> None:
+    app.dependency_overrides[get_create_user_use_case] = FakeCreateUserUseCase
+    client = TestClient(app)
+
+    payload = {
+        "full_name": "Ada Lovelace",
+        "email": "invalid-email",
+        "password": "secret123",
+        "role_id": "00000000-0000-0000-0000-000000000001",
+    }
+    response = client.post("/api/v1/identity/users", json=payload)
+
+    app.dependency_overrides.clear()
+
+    assert response.status_code == 422
+
+
+def test_create_user_endpoint_validates_password_length() -> None:
+    app.dependency_overrides[get_create_user_use_case] = FakeCreateUserUseCase
+    client = TestClient(app)
+
+    payload = {
+        "full_name": "Ada Lovelace",
+        "email": "ada@example.com",
+        "password": "short",
+        "role_id": "00000000-0000-0000-0000-000000000001",
+    }
+    response = client.post("/api/v1/identity/users", json=payload)
+
+    app.dependency_overrides.clear()
+
+    assert response.status_code == 422
+
+
+def test_list_users_endpoint_returns_users() -> None:
+    app.dependency_overrides[get_list_users_use_case] = FakeListUsersUseCase
+    client = TestClient(app)
+
+    response = client.get("/api/v1/identity/users?offset=0&limit=10&status=ACTIVE")
+
+    app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert response.json()[0]["full_name"] == "Ada Lovelace"
+
+
+def test_login_and_end_session_endpoints() -> None:
+    app.dependency_overrides[get_authenticate_use_case] = FakeAuthenticateUseCase
+    app.dependency_overrides[get_end_session_use_case] = FakeEndSessionUseCase
+    client = TestClient(app)
+
+    login_response = client.post(
+        "/api/v1/identity/sessions",
+        json={"email": "ada@example.com", "password": "secret123"},
+    )
+    end_response = client.post("/api/v1/identity/sessions/22222222-2222-2222-2222-222222222222/end")
+
+    app.dependency_overrides.clear()
+
+    assert login_response.status_code == 200
+    assert login_response.json()["is_active"] is True
+    assert end_response.status_code == 200
+    assert end_response.json()["is_active"] is False

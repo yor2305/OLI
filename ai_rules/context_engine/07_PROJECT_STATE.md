@@ -10,7 +10,7 @@
 
 **Clasificación:** Fuente Oficial de Estado y Continuidad
 
-**Última Actualización:** 2026-05-31
+**Última Actualización:** 2026-06-01
 
 ---
 
@@ -91,13 +91,13 @@ Implementación
 
 ## Subfase Actual
 
-Integración inicial de persistencia y contrato técnico del dominio Identity.
+Persistencia funcional del dominio Identity: entidades, repositorios, casos de uso, API REST y auditoría.
 
 ---
 
 ## Estado de la Subfase
 
-En progreso.
+COMPLETADO.
 
 ---
 
@@ -355,13 +355,15 @@ Pendientes:
 
 ## Producto Ejecutable
 
-Estado: EN PROGRESO
+Estado: COMPLETADO
 
-Pendientes:
+Hitos alcanzados:
 
-* Persistencia ejecutable del dominio Identity con sesión y repositorios productivos.
-* Siguientes contratos funcionales de Identity más allá del catálogo de roles.
-* Integración funcional completa entre frontend, backend y database con datos reales.
+* Persistencia funcional del dominio Identity completa: roles, usuarios (con password hashing) y sesiones.
+* API REST funcional: CRUD de usuarios, autenticación (login/logout), catálogo de roles.
+* Sesión de base de datos con commit automático y rollback en errores.
+* Auditoría de usuarios: tabla `AUD_IDENTITY_USER_LOG` con JSONB para valores previos/nuevos.
+* Correcciones de calidad: naming convention de constraints, CryptContext centralizado, índice compuesto en sesiones, integridad referencial con manejo de IntegrityError.
 
 ---
 
@@ -478,13 +480,19 @@ Perder enfoque del producto real si la estructura base no evoluciona rápidament
 
 R-006
 
-La base técnica ya corre contra PostgreSQL real, pero aún no existe flujo funcional completo más allá del catálogo inicial de roles y el healthcheck.
+La base técnica ya corre contra PostgreSQL real con flujo Identity completo (roles, usuarios, sesiones), pero el frontend aún no consume estos endpoints reales.
 
 ---
 
 R-007
 
 La ejecución local depende de Docker Desktop activo y de la disponibilidad del daemon para sostener la reproducibilidad del entorno.
+
+---
+
+R-008
+
+Existe riesgo de Data Drift si los scripts manuales de `database/schema/` y las migraciones Alembic evolucionan desalineados (nombres de constraints/FKs e índices).
 
 ---
 
@@ -496,9 +504,9 @@ Consolidar la primera integración funcional del producto sobre la base técnica
 
 Orden recomendado:
 
-1. Extender el dominio Identity con contratos funcionales iniciales de usuario y sesión.
-2. Conectar frontend con datos reales del backend más allá del healthcheck.
-3. Consolidar persistencia productiva de Identity con repositorios y flujos de sesión.
+1. Conectar frontend con datos reales del backend de Identity (login, registro, listado de usuarios).
+2. Iniciar construcción del dominio Learning (competencias, rutas de aprendizaje).
+3. Implementar auditoría de acciones críticas vía `AUD_IDENTITY_USER_LOG`.
 
 ---
 
@@ -558,14 +566,14 @@ El documento será considerado exitoso cuando cualquier agente, conversación o 
 
 # ÚLTIMA ACTIVIDAD
 
-Fecha: 2026-05-31
+Fecha: 2026-06-01
 
-Área: Gobierno Operativo / Configuración OpenCode
+Área: Backend / Database / Security
 
-Descripción: Ajustado `Dockerfile` del backend para incluir Alembic, levantado el stack local con Docker Compose, ejecutadas migraciones reales y validada la integración de backend, frontend y PostgreSQL.
+Descripción: Ejecutada autoevaluación profunda de diseño de datos del dominio Identity (modelo lógico/físico, relaciones, índices, consultas y escalabilidad). Endurecida validación de entrada con Pydantic en endpoints de Identity (EmailStr, restricciones de longitud, `extra=forbid`) y paginación/filtros seguros en listado de usuarios (`offset`, `limit`, `status`) para reducir superficie de abuso y mejorar mantenibilidad operativa.
 
-Commit: `41916ce` - `[INFRA] Validado stack local con Docker Compose`
+Commit: `<pendiente>`
 
-Estado: En progreso
+Estado: COMPLETADO
 
-Próximo paso: Extender el dominio Identity con contratos funcionales iniciales de usuario y sesión sobre la persistencia ya validada.
+Próximo paso: Conectar frontend con datos reales del backend de Identity (login, registro, listado de usuarios) usando los nuevos parámetros validados del endpoint de usuarios.
