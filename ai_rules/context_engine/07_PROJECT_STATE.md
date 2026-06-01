@@ -585,7 +585,7 @@ Fecha: 2026-06-01
 
 Descripción: Implementado segundo slice backend del dominio Learning con rutas de aprendizaje y progreso inicial. Añadidas entidades, repositorios, DTOs, casos de uso, endpoints REST, validación Pydantic, modelos SQLAlchemy, migración Alembic, snapshot SQL, diccionario de datos actualizado y pruebas unitarias/API.
 
-Commit: `<pendiente>`
+Commit: `ba4f0ec` - `[BACKEND] Implementa rutas y progreso inicial Learning`
 
 Estado: COMPLETADO
 
