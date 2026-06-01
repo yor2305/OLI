@@ -572,7 +572,7 @@ Fecha: 2026-06-01
 
 Descripción: Añadido endpoint de consulta de sesiones activas por usuario (`GET /identity/users/{user_id}/sessions/active`) con caso de uso dedicado y pruebas. Mitigado riesgo principal de Data Drift en Identity alineando scripts SQL manuales con Alembic (FK de `performed_by` en auditoría y convención `ix_` de índices).
 
-Commit: `<pendiente>`
+Commit: `35870e0` - `[DB] Alinea drift y agrega sesiones activas por usuario`
 
 Estado: COMPLETADO
 
