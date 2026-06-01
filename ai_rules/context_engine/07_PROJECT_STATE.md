@@ -572,7 +572,7 @@ Fecha: 2026-06-01
 
 Descripción: Añadido endpoint de actualización de estado de usuario (`PATCH /identity/users/{user_id}/status`) con caso de uso dedicado, validación estricta del estado vía enum y pruebas unitarias/API. Se mantiene separación de capas (router -> use case -> repository) y cobertura mínima de escenarios válidos/invalidos.
 
-Commit: `<pendiente>`
+Commit: `3a5e970` - `[BACKEND] Añade endpoint para actualizar estado de usuario`
 
 Estado: COMPLETADO
 
