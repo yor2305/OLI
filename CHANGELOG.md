@@ -13,6 +13,9 @@ Todos los cambios relevantes de OLI se registraran en este archivo.
 * Base técnica inicial de backend con FastAPI y endpoint `/api/v1/health`.
 * Base técnica inicial de frontend con React y Vite.
 * Base técnica inicial de database para el dominio Identity.
+* Integración inicial de SQLAlchemy y Alembic en backend.
+* Primer contrato técnico del dominio Identity: catálogo de roles.
+* Verificación mínima completada con `pytest`, build de frontend y validación offline de Alembic.
 
 ### Changed
 

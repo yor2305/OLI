@@ -11,7 +11,7 @@ El foco actual del proyecto es consolidar:
 * Gobierno operativo de OpenCode
 * Contexto y trazabilidad documental
 * Base arquitectonica oficial
-* Bootstrap tecnico inicial de backend, frontend y database
+* Bootstrap tecnico inicial validado de backend, frontend y database
 
 ## Estructura actual
 
@@ -40,6 +40,6 @@ OLI/
 
 ## Proximo paso oficial
 
-1. Integrar SQLAlchemy y Alembic en el backend.
-2. Definir el primer contrato funcional del dominio Identity.
-3. Conectar el frontend base con el endpoint de salud del backend.
+1. Integrar persistencia ejecutable del dominio Identity.
+2. Extender contratos funcionales de Identity sobre la base inicial.
+3. Preparar la primera integración funcional completa entre frontend, backend y database.

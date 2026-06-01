@@ -56,6 +56,22 @@ body {
   color: #bfd0f3;
 }
 
+.status-strip {
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(167, 190, 255, 0.12);
+  color: #9cb5ff;
+  font-size: 0.95rem;
+}
+
+.status-strip strong {
+  color: #f6fbff;
+  text-transform: uppercase;
+}
+
 @media (max-width: 640px) {
   .hero-card {
     padding: 28px;

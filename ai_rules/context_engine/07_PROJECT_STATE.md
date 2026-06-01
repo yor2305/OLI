@@ -4,7 +4,7 @@
 
 ## Estado Oficial del Proyecto
 
-**Versión:** 1.3
+**Versión:** 1.4
 
 **Estado:** Activo
 
@@ -55,7 +55,7 @@ Pre-MVP
 
 ## Objetivo Actual
 
-Construir el bootstrap técnico inicial del producto para habilitar el desarrollo funcional controlado del MVP.
+Construir la primera integración funcional del producto a partir del bootstrap técnico ya validado.
 
 ---
 
@@ -91,7 +91,7 @@ Implementación
 
 ## Subfase Actual
 
-Bootstrap técnico inicial de backend, frontend y database.
+Integración inicial de persistencia y contrato técnico del dominio Identity.
 
 ---
 
@@ -293,9 +293,12 @@ Elementos operativos:
 * `frontend/package.json`
 * `frontend/vite.config.js`
 * `frontend/src/main.jsx`
+* Integración frontend con `/api/v1/health`
 * `database/schema/001_identity_base.sql`
 * `database/seeds/001_identity_roles.sql`
 * `database/data_dictionary/identity_domain.md`
+* Configuración inicial de SQLAlchemy y Alembic
+* Pruebas backend mínimas y build frontend validada
 
 ---
 
@@ -338,10 +341,9 @@ Estado: EN PROGRESO
 
 Pendientes:
 
-* Configuración ejecutable de Alembic.
-* Integración inicial de SQLAlchemy con el backend.
-* Primera pantalla funcional del frontend conectada al backend.
-* Contratos técnicos iniciales del dominio Identity.
+* Persistencia ejecutable del dominio Identity con sesión y repositorios productivos.
+* Siguientes contratos funcionales de Identity más allá del catálogo de roles.
+* Integración funcional completa entre frontend, backend y database con datos reales.
 
 ---
 
@@ -448,7 +450,7 @@ Perder enfoque del producto real si la estructura base no evoluciona rápidament
 
 R-006
 
-La base técnica existe, pero aún no hay flujo funcional integrado entre frontend, backend y database.
+La base técnica existe, pero aún no hay flujo funcional completo entre frontend, backend y database contra una instancia PostgreSQL real.
 
 ---
 
@@ -456,13 +458,13 @@ La base técnica existe, pero aún no hay flujo funcional integrado entre fronte
 
 Prioridad Máxima
 
-Iniciar la primera integración funcional del producto a partir del bootstrap técnico ya creado.
+Consolidar la primera integración funcional del producto sobre la base técnica ya validada.
 
 Orden recomendado:
 
-1. Integrar SQLAlchemy y Alembic en `backend/`.
-2. Definir el primer contrato funcional del dominio Identity.
-3. Conectar el frontend base con el endpoint de salud del backend.
+1. Habilitar ejecución real de persistencia para Identity con PostgreSQL.
+2. Extender el dominio Identity con contratos funcionales iniciales de usuario y sesión.
+3. Conectar frontend con datos reales del backend más allá del healthcheck.
 
 ---
 
@@ -526,10 +528,10 @@ Fecha: 2026-05-31
 
 Área: Gobierno Operativo / Configuración OpenCode
 
-Descripción: Construida la base técnica inicial de backend, frontend y database sobre la estructura oficial del repositorio.
+Descripción: Integrados SQLAlchemy y Alembic en backend, definido el catálogo de roles como primer contrato técnico de Identity y conectada la pantalla inicial del frontend al healthcheck.
 
-Commit: `1b3c542` - `[ARCH] Construida base técnica inicial del producto`
+Commit: Pendiente
 
 Estado: En progreso
 
-Próximo paso: Integrar persistencia inicial del dominio Identity en el backend.
+Próximo paso: Habilitar persistencia real de Identity contra PostgreSQL y ampliar contratos iniciales del dominio.
