@@ -1,21 +1,42 @@
 from collections.abc import Sequence
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.modules.learning.application.commands.create_competence import CreateCompetenceUseCase
+from app.modules.learning.application.commands.create_learning_path import CreateLearningPathUseCase
 from app.modules.learning.application.dto.competence_dto import (
     CompetenceDTO,
     CreateCompetenceDTO,
 )
-from app.modules.learning.application.errors import CompetenceCodeAlreadyExistsError
+from app.modules.learning.application.dto.learning_path_dto import (
+    CreateLearningPathDTO,
+    LearningPathDTO,
+    LearningProgressDTO,
+)
+from app.modules.learning.application.errors import (
+    CompetenceCodeAlreadyExistsError,
+    CompetenceNotFoundError,
+)
 from app.modules.learning.application.queries.list_competences import ListCompetencesUseCase
+from app.modules.learning.application.queries.list_learning_paths import (
+    ListLearningPathsByUserUseCase,
+)
+from app.modules.learning.application.queries.list_learning_progress import (
+    ListLearningProgressByPathUseCase,
+)
 from app.modules.learning.infrastructure.persistence.repositories import (
     SqlAlchemyCompetenceRepository,
+    SqlAlchemyLearningPathRepository,
+    SqlAlchemyLearningProgressRepository,
 )
 from app.modules.learning.presentation.schemas import (
     CompetenceResponse,
     CreateCompetenceRequest,
+    CreateLearningPathRequest,
+    LearningPathResponse,
+    LearningProgressResponse,
     ListCompetencesQuery,
 )
 from app.shared.db.session import get_db_session
@@ -33,6 +54,28 @@ def get_list_competences_use_case(
     session: Session = Depends(get_db_session),
 ) -> ListCompetencesUseCase:
     return ListCompetencesUseCase(SqlAlchemyCompetenceRepository(session))
+
+
+def get_create_learning_path_use_case(
+    session: Session = Depends(get_db_session),
+) -> CreateLearningPathUseCase:
+    return CreateLearningPathUseCase(
+        SqlAlchemyCompetenceRepository(session),
+        SqlAlchemyLearningPathRepository(session),
+        SqlAlchemyLearningProgressRepository(session),
+    )
+
+
+def get_list_learning_paths_by_user_use_case(
+    session: Session = Depends(get_db_session),
+) -> ListLearningPathsByUserUseCase:
+    return ListLearningPathsByUserUseCase(SqlAlchemyLearningPathRepository(session))
+
+
+def get_list_learning_progress_by_path_use_case(
+    session: Session = Depends(get_db_session),
+) -> ListLearningProgressByPathUseCase:
+    return ListLearningProgressByPathUseCase(SqlAlchemyLearningProgressRepository(session))
 
 
 @router.post(
@@ -77,3 +120,36 @@ def list_competences(
         domain=query.domain,
         active_only=query.active_only,
     )
+
+
+@router.post("/paths", response_model=LearningPathResponse, status_code=status.HTTP_201_CREATED)
+def create_learning_path(
+    request: CreateLearningPathRequest,
+    use_case: CreateLearningPathUseCase = Depends(get_create_learning_path_use_case),
+) -> LearningPathDTO:
+    dto = CreateLearningPathDTO(
+        user_id=request.user_id,
+        title=request.title,
+        objective=request.objective,
+        competence_ids=request.competence_ids,
+    )
+    try:
+        return use_case.execute(dto)
+    except CompetenceNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.get("/users/{user_id}/paths", response_model=list[LearningPathResponse])
+def list_learning_paths_by_user(
+    user_id: UUID,
+    use_case: ListLearningPathsByUserUseCase = Depends(get_list_learning_paths_by_user_use_case),
+) -> Sequence[LearningPathDTO]:
+    return use_case.execute(user_id)
+
+
+@router.get("/paths/{path_id}/progress", response_model=list[LearningProgressResponse])
+def list_learning_progress_by_path(
+    path_id: UUID,
+    use_case: ListLearningProgressByPathUseCase = Depends(get_list_learning_progress_by_path_use_case),
+) -> Sequence[LearningProgressDTO]:
+    return use_case.execute(path_id)

@@ -91,7 +91,7 @@ Implementación
 
 ## Subfase Actual
 
-Implementación inicial del dominio Learning: catálogo de competencias, persistencia, API REST y pruebas.
+Implementación inicial del dominio Learning: rutas de aprendizaje, progreso inicial, persistencia, API REST y pruebas.
 
 ---
 
@@ -363,6 +363,7 @@ Hitos alcanzados:
 * API REST funcional: CRUD de usuarios, autenticación (login/logout), catálogo de roles.
 * Frontend Identity conectado con datos reales del backend: registro, login, listado paginado, actualización de estado y sesiones activas.
 * Backend Learning inicial: catálogo de competencias con endpoint de creación/listado, DTOs, validación Pydantic, repositorio SQLAlchemy, migración Alembic y diccionario de datos.
+* Backend Learning Path inicial: creación/listado de rutas por usuario y consulta de progreso inicial por ruta, con persistencia relacional sobre competencias.
 * Sesión de base de datos con commit automático y rollback en errores.
 * Auditoría de usuarios: tabla `AUD_IDENTITY_USER_LOG` con JSONB para valores previos/nuevos.
 * Correcciones de calidad: naming convention de constraints, CryptContext centralizado, índice compuesto en sesiones, integridad referencial con manejo de IntegrityError.
@@ -516,7 +517,7 @@ Consolidar la primera integración funcional del producto sobre la base técnica
 
 Orden recomendado:
 
-1. Implementar rutas de aprendizaje y progreso sobre el catálogo de competencias.
+1. Implementar actualización de progreso de aprendizaje con evidencias mínimas.
 2. Implementar auditoría de acciones críticas vía `AUD_IDENTITY_USER_LOG`.
 3. Diseñar estrategia de autorización real para endpoints sensibles de Identity y Learning.
 
@@ -582,10 +583,10 @@ Fecha: 2026-06-01
 
 Área: Backend / Learning
 
-Descripción: Implementado primer slice backend del dominio Learning con catálogo de competencias. Añadidos entidad de dominio, repositorio, DTOs, casos de uso de creación/listado, endpoints REST, validación Pydantic, modelo SQLAlchemy, migración Alembic, snapshot SQL, diccionario de datos y pruebas unitarias/API.
+Descripción: Implementado segundo slice backend del dominio Learning con rutas de aprendizaje y progreso inicial. Añadidas entidades, repositorios, DTOs, casos de uso, endpoints REST, validación Pydantic, modelos SQLAlchemy, migración Alembic, snapshot SQL, diccionario de datos actualizado y pruebas unitarias/API.
 
-Commit: `9ababb0` - `[BACKEND] Implementa catalogo inicial de competencias`
+Commit: `<pendiente>`
 
 Estado: COMPLETADO
 
-Próximo paso: Implementar rutas de aprendizaje y progreso asociados a competencias, manteniendo el principio diagnosticar antes de enseñar.
+Próximo paso: Implementar actualización de progreso de aprendizaje con evidencia mínima y controles de transición de estado.

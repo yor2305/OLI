@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Index, String, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.shared.db.base import Base
@@ -25,6 +25,72 @@ class CompetenceModel(Base):
     domain: Mapped[str] = mapped_column(String(80))
     level: Mapped[str] = mapped_column(String(30))
     is_active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+
+class LearningPathModel(Base):
+    __tablename__ = "LIN_LEARNING_PATH"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('ACTIVE', 'COMPLETED', 'PAUSED')",
+            name="lin_learning_path_status",
+        ),
+        Index("ix_lin_learning_path_user_id", "user_id"),
+        Index("ix_lin_learning_path_status", "status"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_IDENTITY_USER.id"))
+    title: Mapped[str] = mapped_column(String(150))
+    objective: Mapped[str] = mapped_column(String(500))
+    status: Mapped[str] = mapped_column(String(30))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+
+class LearningPathCompetenceModel(Base):
+    __tablename__ = "LIN_LEARNING_PATH_COMPETENCE"
+    __table_args__ = (
+        UniqueConstraint("path_id", "competence_id", name="uq_lin_learning_path_competence_path_competence"),
+        UniqueConstraint("path_id", "sequence_order", name="uq_lin_learning_path_competence_path_order"),
+        Index("ix_lin_learning_path_competence_path_id", "path_id"),
+        Index("ix_lin_learning_path_competence_competence_id", "competence_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    path_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_LEARNING_PATH.id"))
+    competence_id: Mapped[UUID] = mapped_column(ForeignKey("REF_LEARNING_COMPETENCE.id"))
+    sequence_order: Mapped[int] = mapped_column(Integer)
+
+
+class LearningProgressModel(Base):
+    __tablename__ = "LIN_LEARNING_PROGRESS"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('NOT_STARTED', 'IN_PROGRESS', 'IN_REINFORCEMENT', 'MASTERED')",
+            name="lin_learning_progress_status",
+        ),
+        UniqueConstraint("path_id", "competence_id", name="uq_lin_learning_progress_path_competence"),
+        Index("ix_lin_learning_progress_user_id", "user_id"),
+        Index("ix_lin_learning_progress_path_id", "path_id"),
+        Index("ix_lin_learning_progress_status", "status"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_IDENTITY_USER.id"))
+    path_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_LEARNING_PATH.id"))
+    competence_id: Mapped[UUID] = mapped_column(ForeignKey("REF_LEARNING_COMPETENCE.id"))
+    status: Mapped[str] = mapped_column(String(30))
+    evidence_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
