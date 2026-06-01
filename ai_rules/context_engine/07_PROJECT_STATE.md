@@ -321,7 +321,6 @@ Estado: EN PROGRESO
 
 Pendientes:
 
-* Inicialización de Git.
 * `CHANGELOG.md`
 * `.env.example`
 
@@ -430,7 +429,7 @@ Perder enfoque del producto real debido a la construcción del sistema de gobern
 
 R-006
 
-Ausencia temporal de repositorio Git activo hasta completar la inicializacion y el primer commit.
+Persisten huecos de trazabilidad operativa mientras no existan `CHANGELOG.md` y `.env.example`.
 
 ---
 
@@ -438,13 +437,12 @@ Ausencia temporal de repositorio Git activo hasta completar la inicializacion y 
 
 Prioridad Máxima
 
-Habilitar la trazabilidad Git y preparar el arranque del repositorio de producto.
+Completar la trazabilidad operativa mínima y preparar el arranque del repositorio de producto.
 
 Orden recomendado:
 
-1. Inicializar Git.
-2. Crear `CHANGELOG.md` y `.env.example`.
-3. Preparar estructura base de `backend/`, `frontend/`, `database/`, `infrastructure/`, `testing/` y `observability/`.
+1. Crear `CHANGELOG.md` y `.env.example`.
+2. Preparar estructura base de `backend/`, `frontend/`, `database/`, `infrastructure/`, `testing/` y `observability/`.
 
 ---
 
@@ -510,8 +508,8 @@ Fecha: 2026-05-31
 
 Descripción: Reorganizadas rutas documentales bajo `ai_rules/`, alineados `AGENTS.md` y `opencode.jsonc`, y creado `README.md` inicial.
 
-Commit: Pendiente
+Commit: `a9b7634` - `[DOC] Inicializada base documental y operativa de OLI`
 
 Estado: En progreso
 
-Próximo paso: Inicializar Git, generar el primer commit y preparar la base del repositorio de producto.
+Próximo paso: Crear `CHANGELOG.md`, `.env.example` y preparar la base del repositorio de producto.
