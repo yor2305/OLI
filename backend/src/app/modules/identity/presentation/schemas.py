@@ -48,6 +48,12 @@ class ListUsersQuery(BaseModel):
     status: UserStatus | None = None
 
 
+class UpdateUserStatusRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: UserStatus
+
+
 class SessionResponse(BaseModel):
     id: UUID
     user_id: UUID

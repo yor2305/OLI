@@ -13,6 +13,7 @@ from app.modules.identity.presentation.routes import (
     get_end_session_use_case,
     get_list_active_sessions_by_user_use_case,
     get_list_users_use_case,
+    get_update_user_status_use_case,
 )
 
 
@@ -82,6 +83,20 @@ class FakeListActiveSessionsByUserUseCase:
                 is_active=True,
             )
         ]
+
+
+class FakeUpdateUserStatusUseCase:
+    def execute(self, *, user_id: UUID, status: UserStatus):
+        now = datetime(2026, 6, 1, tzinfo=timezone.utc)
+        return UserDTO(
+            id=user_id,
+            full_name="Ada Lovelace",
+            email="ada@example.com",
+            status=status,
+            role_id=UUID("00000000-0000-0000-0000-000000000001"),
+            created_at=now,
+            updated_at=now,
+        )
 
 
 def test_create_user_endpoint_returns_201() -> None:
@@ -182,3 +197,32 @@ def test_list_active_sessions_by_user_endpoint_returns_active_sessions() -> None
     assert response.status_code == 200
     assert len(response.json()) == 1
     assert response.json()[0]["is_active"] is True
+
+
+def test_update_user_status_endpoint_updates_status() -> None:
+    app.dependency_overrides[get_update_user_status_use_case] = FakeUpdateUserStatusUseCase
+    client = TestClient(app)
+
+    response = client.patch(
+        "/api/v1/identity/users/11111111-1111-1111-1111-111111111111/status",
+        json={"status": "BLOCKED"},
+    )
+
+    app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "BLOCKED"
+
+
+def test_update_user_status_endpoint_validates_status_value() -> None:
+    app.dependency_overrides[get_update_user_status_use_case] = FakeUpdateUserStatusUseCase
+    client = TestClient(app)
+
+    response = client.patch(
+        "/api/v1/identity/users/11111111-1111-1111-1111-111111111111/status",
+        json={"status": "UNKNOWN"},
+    )
+
+    app.dependency_overrides.clear()
+
+    assert response.status_code == 422

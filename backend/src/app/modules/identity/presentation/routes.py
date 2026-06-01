@@ -9,8 +9,16 @@ from app.modules.identity.application.commands.authenticate_user import (
 )
 from app.modules.identity.application.commands.create_user import CreateUserUseCase
 from app.modules.identity.application.commands.end_session import EndSessionUseCase
+from app.modules.identity.application.commands.update_user_status import UpdateUserStatusUseCase
 from app.modules.identity.application.dto.role_dto import RoleDTO
 from app.modules.identity.application.dto.user_dto import CreateUserDTO, UserDTO
+from app.modules.identity.application.errors import (
+    DuplicateEmailError,
+    InactiveUserError,
+    InvalidCredentialsError,
+    RoleNotFoundError,
+    SessionNotFoundError,
+)
 from app.modules.identity.domain.entities import UserStatus
 from app.modules.identity.application.queries.get_user import GetUserUseCase
 from app.modules.identity.application.queries.list_active_sessions_by_user import (
@@ -30,6 +38,7 @@ from app.modules.identity.presentation.schemas import (
     ListUsersQuery,
     RoleResponse,
     SessionResponse,
+    UpdateUserStatusRequest,
     UserResponse,
 )
 from app.shared.db.session import get_db_session
@@ -43,7 +52,10 @@ def get_role_catalog_use_case(session: Session = Depends(get_db_session)) -> Lis
 
 
 def get_create_user_use_case(session: Session = Depends(get_db_session)) -> CreateUserUseCase:
-    return CreateUserUseCase(SqlAlchemyUserRepository(session))
+    return CreateUserUseCase(
+        SqlAlchemyUserRepository(session),
+        SqlAlchemyRoleRepository(session),
+    )
 
 
 def get_list_users_use_case(session: Session = Depends(get_db_session)) -> ListUsersUseCase:
@@ -52,6 +64,12 @@ def get_list_users_use_case(session: Session = Depends(get_db_session)) -> ListU
 
 def get_user_use_case(session: Session = Depends(get_db_session)) -> GetUserUseCase:
     return GetUserUseCase(SqlAlchemyUserRepository(session))
+
+
+def get_update_user_status_use_case(
+    session: Session = Depends(get_db_session),
+) -> UpdateUserStatusUseCase:
+    return UpdateUserStatusUseCase(SqlAlchemyUserRepository(session))
 
 
 def get_authenticate_use_case(session: Session = Depends(get_db_session)) -> AuthenticateUserUseCase:
@@ -89,8 +107,10 @@ def create_user(
     )
     try:
         return use_case.execute(dto)
-    except ValueError as e:
+    except DuplicateEmailError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+    except RoleNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
 @router.get("/users", response_model=list[UserResponse])
@@ -115,11 +135,23 @@ def get_user(
     return user
 
 
+@router.patch("/users/{user_id}/status", response_model=UserResponse)
+def update_user_status(
+    user_id: UUID,
+    request: UpdateUserStatusRequest,
+    use_case: UpdateUserStatusUseCase = Depends(get_update_user_status_use_case),
+) -> UserDTO:
+    try:
+        return use_case.execute(user_id=user_id, status=request.status)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
 @router.get("/users/{user_id}/sessions/active", response_model=list[SessionResponse])
 def list_active_sessions_by_user(
     user_id: UUID,
     use_case: ListActiveSessionsByUserUseCase = Depends(get_list_active_sessions_by_user_use_case),
-):
+) -> Sequence[SessionResponse]:
     return use_case.execute(user_id)
 
 
@@ -127,19 +159,21 @@ def list_active_sessions_by_user(
 def login(
     request: LoginRequest,
     use_case: AuthenticateUserUseCase = Depends(get_authenticate_use_case),
-):
+) -> SessionResponse:
     try:
         return use_case.execute(email=request.email, password=request.password)
-    except ValueError as e:
+    except InvalidCredentialsError as e:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(e))
+    except InactiveUserError as e:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
 
 
 @router.post("/sessions/{session_id}/end", response_model=SessionResponse)
 def end_session(
     session_id: UUID,
     use_case: EndSessionUseCase = Depends(get_end_session_use_case),
-):
+) -> SessionResponse:
     try:
         return use_case.execute(session_id)
-    except ValueError as e:
+    except SessionNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))

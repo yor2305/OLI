@@ -568,11 +568,11 @@ El documento será considerado exitoso cuando cualquier agente, conversación o 
 
 Fecha: 2026-06-01
 
-Área: Backend / Database / Security
+Área: Backend / Identity
 
-Descripción: Añadido endpoint de consulta de sesiones activas por usuario (`GET /identity/users/{user_id}/sessions/active`) con caso de uso dedicado y pruebas. Mitigado riesgo principal de Data Drift en Identity alineando scripts SQL manuales con Alembic (FK de `performed_by` en auditoría y convención `ix_` de índices).
+Descripción: Añadido endpoint de actualización de estado de usuario (`PATCH /identity/users/{user_id}/status`) con caso de uso dedicado, validación estricta del estado vía enum y pruebas unitarias/API. Se mantiene separación de capas (router -> use case -> repository) y cobertura mínima de escenarios válidos/invalidos.
 
-Commit: `35870e0` - `[DB] Alinea drift y agrega sesiones activas por usuario`
+Commit: `<pendiente>`
 
 Estado: COMPLETADO
 
