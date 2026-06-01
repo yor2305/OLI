@@ -361,6 +361,7 @@ Hitos alcanzados:
 
 * Persistencia funcional del dominio Identity completa: roles, usuarios (con password hashing) y sesiones.
 * API REST funcional: CRUD de usuarios, autenticación (login/logout), catálogo de roles.
+* Frontend Identity conectado con datos reales del backend: registro, login, listado paginado, actualización de estado y sesiones activas.
 * Sesión de base de datos con commit automático y rollback en errores.
 * Auditoría de usuarios: tabla `AUD_IDENTITY_USER_LOG` con JSONB para valores previos/nuevos.
 * Correcciones de calidad: naming convention de constraints, CryptContext centralizado, índice compuesto en sesiones, integridad referencial con manejo de IntegrityError.
@@ -490,7 +491,7 @@ Perder enfoque del producto real si la estructura base no evoluciona rápidament
 
 R-006
 
-La base técnica ya corre contra PostgreSQL real con flujo Identity completo (roles, usuarios, sesiones), pero el frontend aún no consume estos endpoints reales.
+Riesgo mitigado: el frontend ya consume endpoints reales de Identity para roles, usuarios, registro, login, estado de usuario y sesiones activas. Mantener control al incorporar autorización real.
 
 ---
 
@@ -514,9 +515,9 @@ Consolidar la primera integración funcional del producto sobre la base técnica
 
 Orden recomendado:
 
-1. Conectar frontend con datos reales del backend de Identity (login, registro, listado de usuarios).
-2. Iniciar construcción del dominio Learning (competencias, rutas de aprendizaje).
-3. Implementar auditoría de acciones críticas vía `AUD_IDENTITY_USER_LOG`.
+1. Iniciar diseño del dominio Learning (competencias, rutas de aprendizaje y progreso).
+2. Implementar auditoría de acciones críticas vía `AUD_IDENTITY_USER_LOG`.
+3. Diseñar estrategia de autorización real para endpoints sensibles de Identity.
 
 ---
 
@@ -578,12 +579,12 @@ El documento será considerado exitoso cuando cualquier agente, conversación o 
 
 Fecha: 2026-06-01
 
-Área: Arquitectura / Backend / Base de Datos
+Área: Frontend / Identity
 
-Descripción: Ejecutado plan de saneamiento arquitectónico recomendado: corregida dependencia indebida de infraestructura hacia `application.errors`, añadido error de dominio para conflictos de email en persistencia, normalizado email en casos de uso de creación/autenticación, aprobado `ADR-002` sobre fuente de verdad del esquema de base de datos y validadas pruebas backend.
+Descripción: Cerrada primera integración funcional frontend-backend del dominio Identity. Modularizada la pantalla Identity en página, componentes y servicio API; conectados registro, login, listado de usuarios, actualización de estado, sesiones activas y cierre de sesión contra endpoints reales del backend. Validado build frontend y regresión backend.
 
-Commit: `c58943c` - `[ARCH] Saneada arquitectura Identity y esquema DB`
+Commit: `<pendiente>`
 
 Estado: COMPLETADO
 
-Próximo paso: Regularizar cambios frontend pendientes y completar integración visual con datos reales del backend de Identity; luego iniciar diseño del dominio Learning.
+Próximo paso: Iniciar diseño del dominio Learning con Event Storming ligero, modelo de competencias, rutas de aprendizaje y progreso.
