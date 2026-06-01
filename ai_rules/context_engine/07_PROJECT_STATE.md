@@ -315,6 +315,8 @@ Elementos operativos:
 * `infrastructure/environments/local/backend.env`
 * `infrastructure/environments/local/frontend.env`
 * ADR para Docker Compose local de desarrollo
+* Ejecución real validada de `postgres`, `backend` y `frontend`
+* Migraciones Alembic ejecutadas sobre PostgreSQL real
 
 ---
 
@@ -357,7 +359,6 @@ Estado: EN PROGRESO
 
 Pendientes:
 
-* Ejecución real del stack local sobre Docker daemon activo.
 * Persistencia ejecutable del dominio Identity con sesión y repositorios productivos.
 * Siguientes contratos funcionales de Identity más allá del catálogo de roles.
 * Integración funcional completa entre frontend, backend y database con datos reales.
@@ -477,13 +478,13 @@ Perder enfoque del producto real si la estructura base no evoluciona rápidament
 
 R-006
 
-La base técnica existe, pero aún no hay flujo funcional completo entre frontend, backend y database contra una instancia PostgreSQL real.
+La base técnica ya corre contra PostgreSQL real, pero aún no existe flujo funcional completo más allá del catálogo inicial de roles y el healthcheck.
 
 ---
 
 R-007
 
-La validación de ejecución real en Docker quedó bloqueada por ausencia de daemon activo en el entorno local actual.
+La ejecución local depende de Docker Desktop activo y de la disponibilidad del daemon para sostener la reproducibilidad del entorno.
 
 ---
 
@@ -495,9 +496,9 @@ Consolidar la primera integración funcional del producto sobre la base técnica
 
 Orden recomendado:
 
-1. Habilitar ejecución real de persistencia para Identity con PostgreSQL.
-2. Extender el dominio Identity con contratos funcionales iniciales de usuario y sesión.
-3. Conectar frontend con datos reales del backend más allá del healthcheck.
+1. Extender el dominio Identity con contratos funcionales iniciales de usuario y sesión.
+2. Conectar frontend con datos reales del backend más allá del healthcheck.
+3. Consolidar persistencia productiva de Identity con repositorios y flujos de sesión.
 
 ---
 
@@ -561,10 +562,10 @@ Fecha: 2026-05-31
 
 Área: Gobierno Operativo / Configuración OpenCode
 
-Descripción: Definido ADR de Docker local, creada orquestación mínima con `docker-compose.yml` y validadas pruebas backend, build frontend y configuración compose. La ejecución real quedó bloqueada por daemon Docker inactivo.
+Descripción: Ajustado `Dockerfile` del backend para incluir Alembic, levantado el stack local con Docker Compose, ejecutadas migraciones reales y validada la integración de backend, frontend y PostgreSQL.
 
-Commit: `226517f` - `[ARCH] Definido entorno Docker local de desarrollo`
+Commit: Pendiente
 
 Estado: En progreso
 
-Próximo paso: Arrancar Docker daemon, levantar `postgres`, `backend` y `frontend`, y ejecutar migraciones reales de Alembic.
+Próximo paso: Extender el dominio Identity con contratos funcionales iniciales de usuario y sesión sobre la persistencia ya validada.

@@ -4,6 +4,8 @@ WORKDIR /app
 
 COPY pyproject.toml ./
 COPY README.md ./
+COPY alembic.ini ./
+COPY alembic ./alembic
 COPY src ./src
 
 RUN pip install --no-cache-dir .
