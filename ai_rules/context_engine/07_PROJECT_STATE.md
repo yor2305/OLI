@@ -583,7 +583,7 @@ Fecha: 2026-06-01
 
 Descripción: Cerrada primera integración funcional frontend-backend del dominio Identity. Modularizada la pantalla Identity en página, componentes y servicio API; conectados registro, login, listado de usuarios, actualización de estado, sesiones activas y cierre de sesión contra endpoints reales del backend. Validado build frontend y regresión backend.
 
-Commit: `<pendiente>`
+Commit: `626f4d7` - `[FRONTEND] Conectada interfaz Identity con backend real`
 
 Estado: COMPLETADO
 
