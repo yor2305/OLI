@@ -582,7 +582,7 @@ Fecha: 2026-06-01
 
 Descripción: Ejecutado plan de saneamiento arquitectónico recomendado: corregida dependencia indebida de infraestructura hacia `application.errors`, añadido error de dominio para conflictos de email en persistencia, normalizado email en casos de uso de creación/autenticación, aprobado `ADR-002` sobre fuente de verdad del esquema de base de datos y validadas pruebas backend.
 
-Commit: `<pendiente>`
+Commit: `c58943c` - `[ARCH] Saneada arquitectura Identity y esquema DB`
 
 Estado: COMPLETADO
 
