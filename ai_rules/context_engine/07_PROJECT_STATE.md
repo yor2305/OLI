@@ -528,7 +528,7 @@ Fecha: 2026-05-31
 
 Descripción: Construida la base técnica inicial de backend, frontend y database sobre la estructura oficial del repositorio.
 
-Commit: Pendiente
+Commit: `1b3c542` - `[ARCH] Construida base técnica inicial del producto`
 
 Estado: En progreso
 
