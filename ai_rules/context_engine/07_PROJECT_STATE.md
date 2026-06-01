@@ -563,7 +563,7 @@ Fecha: 2026-05-31
 
 Descripción: Definido ADR de Docker local, creada orquestación mínima con `docker-compose.yml` y validadas pruebas backend, build frontend y configuración compose. La ejecución real quedó bloqueada por daemon Docker inactivo.
 
-Commit: Pendiente
+Commit: `226517f` - `[ARCH] Definido entorno Docker local de desarrollo`
 
 Estado: En progreso
 
