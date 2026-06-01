@@ -18,6 +18,7 @@ from app.modules.identity.application.errors import (
     InvalidCredentialsError,
     RoleNotFoundError,
     SessionNotFoundError,
+    UserNotFoundError,
 )
 from app.modules.identity.domain.entities import UserStatus
 from app.modules.identity.application.queries.get_user import GetUserUseCase
@@ -143,7 +144,7 @@ def update_user_status(
 ) -> UserDTO:
     try:
         return use_case.execute(user_id=user_id, status=request.status)
-    except ValueError as e:
+    except UserNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 

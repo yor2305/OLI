@@ -12,6 +12,7 @@ from app.modules.identity.domain.entities import (
     User,
     UserStatus,
 )
+from app.modules.identity.domain.errors import DuplicateEmailConflictError
 from app.modules.identity.domain.repositories import (
     RoleRepository,
     SessionRepository,
@@ -41,6 +42,18 @@ class SqlAlchemyRoleRepository(RoleRepository):
             for role in roles
         ]
 
+    def find_by_id(self, role_id: UUID) -> Role | None:
+        model = self._session.get(RoleModel, role_id)
+        if model is None:
+            return None
+        return Role(
+            id=model.id,
+            code=model.code,
+            name=model.name,
+            description=model.description,
+            created_at=model.created_at,
+        )
+
 
 class SqlAlchemyUserRepository(UserRepository):
     def __init__(self, session: Session) -> None:
@@ -62,7 +75,7 @@ class SqlAlchemyUserRepository(UserRepository):
             self._session.rollback()
             existing = self.find_by_email(user.email)
             if existing is not None:
-                raise ValueError(f"El email {user.email} ya está registrado")
+                raise DuplicateEmailConflictError(f"El email {user.email} ya está registrado")
             raise
         self._session.refresh(model)
         return self._to_entity(model)

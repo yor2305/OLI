@@ -7,6 +7,7 @@ from app.modules.identity.domain.entities import Role, Session, User, UserStatus
 
 class RoleRepository(Protocol):
     def list_roles(self) -> Sequence[Role]: ...
+    def find_by_id(self, role_id: UUID) -> Role | None: ...
 
 
 class UserRepository(Protocol):

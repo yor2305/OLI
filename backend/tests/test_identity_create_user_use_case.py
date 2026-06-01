@@ -5,6 +5,8 @@ import pytest
 
 from app.modules.identity.application.commands.create_user import CreateUserUseCase
 from app.modules.identity.application.dto.user_dto import CreateUserDTO
+from app.modules.identity.application.errors import DuplicateEmailError, RoleNotFoundError
+from app.modules.identity.domain.entities import Role
 from app.modules.identity.domain.entities import User, UserStatus
 
 
@@ -49,13 +51,35 @@ class InMemoryUserRepository:
         return user
 
 
+class InMemoryRoleRepository:
+    def __init__(self, roles: list[Role]) -> None:
+        self._roles = roles
+
+    def list_roles(self) -> list[Role]:
+        return self._roles
+
+    def find_by_id(self, role_id: UUID) -> Role | None:
+        return next((role for role in self._roles if role.id == role_id), None)
+
+
+def build_role() -> Role:
+    return Role(
+        id=UUID("00000000-0000-0000-0000-000000000001"),
+        code="STUDENT",
+        name="Estudiante",
+        description="Rol base para estudiantes",
+        created_at=datetime.now(timezone.utc),
+    )
+
+
 def test_create_user_hashes_password_and_returns_user_dto() -> None:
     repository = InMemoryUserRepository()
-    use_case = CreateUserUseCase(repository)
+    role_repository = InMemoryRoleRepository([build_role()])
+    use_case = CreateUserUseCase(repository, role_repository)
 
     dto = CreateUserDTO(
         full_name="Ada Lovelace",
-        email="ada@example.com",
+        email="Ada@Example.com",
         password="s3cret",
         role_id=UUID("00000000-0000-0000-0000-000000000001"),
     )
@@ -71,7 +95,8 @@ def test_create_user_hashes_password_and_returns_user_dto() -> None:
 
 def test_create_user_rejects_duplicate_email() -> None:
     repository = InMemoryUserRepository()
-    use_case = CreateUserUseCase(repository)
+    role_repository = InMemoryRoleRepository([build_role()])
+    use_case = CreateUserUseCase(repository, role_repository)
 
     dto = CreateUserDTO(
         full_name="Ada Lovelace",
@@ -81,5 +106,21 @@ def test_create_user_rejects_duplicate_email() -> None:
     )
     use_case.execute(dto)
 
-    with pytest.raises(ValueError, match="ya está registrado"):
+    with pytest.raises(DuplicateEmailError, match="ya está registrado"):
+        use_case.execute(dto)
+
+
+def test_create_user_rejects_unknown_role() -> None:
+    repository = InMemoryUserRepository()
+    role_repository = InMemoryRoleRepository([])
+    use_case = CreateUserUseCase(repository, role_repository)
+
+    dto = CreateUserDTO(
+        full_name="Ada Lovelace",
+        email="ada@example.com",
+        password="s3cret",
+        role_id=UUID("00000000-0000-0000-0000-000000000001"),
+    )
+
+    with pytest.raises(RoleNotFoundError, match="Rol no encontrado"):
         use_case.execute(dto)

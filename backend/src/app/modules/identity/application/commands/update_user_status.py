@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from app.modules.identity.application.dto.user_dto import UserDTO
+from app.modules.identity.application.errors import UserNotFoundError
 from app.modules.identity.domain.entities import User, UserStatus
 from app.modules.identity.domain.repositories import UserRepository
 
@@ -12,7 +13,7 @@ class UpdateUserStatusUseCase:
     def execute(self, *, user_id: UUID, status: UserStatus) -> UserDTO:
         user = self._user_repository.find_by_id(user_id)
         if user is None:
-            raise ValueError("Usuario no encontrado")
+            raise UserNotFoundError("Usuario no encontrado")
 
         updated = self._user_repository.update(
             User(

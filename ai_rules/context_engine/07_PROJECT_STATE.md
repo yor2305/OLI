@@ -446,6 +446,16 @@ Aprobado mediante `ADR-001`.
 
 ---
 
+DA-007
+
+Alembic será la fuente ejecutable de verdad para la evolución física de la base de datos; `database/schema/` funcionará como snapshot documental sincronizado.
+
+Estado:
+
+Aprobado mediante `ADR-002`.
+
+---
+
 # 11. RIESGOS ACTUALES
 
 R-001
@@ -492,7 +502,7 @@ La ejecución local depende de Docker Desktop activo y de la disponibilidad del 
 
 R-008
 
-Riesgo mitigado parcialmente: se alinearon FKs e índices de `database/schema/` con Alembic para Identity Audit/Session. Persistir control en cambios futuros para evitar nuevo drift.
+Riesgo mitigado: se alinearon FKs e índices de `database/schema/` con Alembic para Identity Audit/Session y se aprobó `ADR-002` para definir Alembic como fuente ejecutable de verdad. Persistir control en cambios futuros para evitar nuevo drift.
 
 ---
 
@@ -568,12 +578,12 @@ El documento será considerado exitoso cuando cualquier agente, conversación o 
 
 Fecha: 2026-06-01
 
-Área: Backend / Identity
+Área: Arquitectura / Backend / Base de Datos
 
-Descripción: Añadido endpoint de actualización de estado de usuario (`PATCH /identity/users/{user_id}/status`) con caso de uso dedicado, validación estricta del estado vía enum y pruebas unitarias/API. Se mantiene separación de capas (router -> use case -> repository) y cobertura mínima de escenarios válidos/invalidos.
+Descripción: Ejecutado plan de saneamiento arquitectónico recomendado: corregida dependencia indebida de infraestructura hacia `application.errors`, añadido error de dominio para conflictos de email en persistencia, normalizado email en casos de uso de creación/autenticación, aprobado `ADR-002` sobre fuente de verdad del esquema de base de datos y validadas pruebas backend.
 
-Commit: `3a5e970` - `[BACKEND] Añade endpoint para actualizar estado de usuario`
+Commit: `<pendiente>`
 
 Estado: COMPLETADO
 
-Próximo paso: Conectar frontend con datos reales del backend de Identity (login, registro, listado de usuarios y sesiones activas por usuario).
+Próximo paso: Regularizar cambios frontend pendientes y completar integración visual con datos reales del backend de Identity; luego iniciar diseño del dominio Learning.
