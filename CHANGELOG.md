@@ -16,6 +16,8 @@ Todos los cambios relevantes de OLI se registraran en este archivo.
 * Integración inicial de SQLAlchemy y Alembic en backend.
 * Primer contrato técnico del dominio Identity: catálogo de roles.
 * Verificación mínima completada con `pytest`, build de frontend y validación offline de Alembic.
+* ADR inicial para Docker Compose de desarrollo local.
+* `docker-compose.yml` mínimo para `postgres`, `backend` y `frontend`.
 
 ### Changed
 

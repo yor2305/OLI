@@ -37,9 +37,10 @@ OLI/
 * `ai_rules/context_engine/07_PROJECT_STATE.md`
 * `ai_rules/core/04_ARCHITECTURE_OVERVIEW.md`
 * `ai_rules/engineering_quality/14_QUALITY_GATES.md`
+* `ai_rules/adr/ADR-001-docker-local-development.md`
 
 ## Proximo paso oficial
 
-1. Integrar persistencia ejecutable del dominio Identity.
+1. Levantar el entorno local con Docker Compose y PostgreSQL real.
 2. Extender contratos funcionales de Identity sobre la base inicial.
 3. Preparar la primera integración funcional completa entre frontend, backend y database.

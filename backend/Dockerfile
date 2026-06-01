@@ -4,10 +4,9 @@ WORKDIR /app
 
 COPY pyproject.toml ./
 COPY README.md ./
+COPY src ./src
 
 RUN pip install --no-cache-dir .
-
-COPY src ./src
 
 EXPOSE 8000
 

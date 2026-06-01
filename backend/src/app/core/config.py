@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     environment: str = "local"
     api_v1_prefix: str = "/api/v1"
     database_url: str = "postgresql+psycopg://oli:oli@localhost:5432/oli"
+    backend_cors_origins: list[str] = ["http://localhost:5173"]
 
     model_config = SettingsConfigDict(
         env_file=".env",
