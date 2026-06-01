@@ -13,6 +13,9 @@ from app.modules.identity.application.dto.role_dto import RoleDTO
 from app.modules.identity.application.dto.user_dto import CreateUserDTO, UserDTO
 from app.modules.identity.domain.entities import UserStatus
 from app.modules.identity.application.queries.get_user import GetUserUseCase
+from app.modules.identity.application.queries.list_active_sessions_by_user import (
+    ListActiveSessionsByUserUseCase,
+)
 from app.modules.identity.application.queries.list_roles import ListRolesUseCase
 from app.modules.identity.application.queries.list_users import ListUsersUseCase
 from app.modules.identity.infrastructure.persistence.repositories import (
@@ -62,6 +65,12 @@ def get_end_session_use_case(session: Session = Depends(get_db_session)) -> EndS
     return EndSessionUseCase(SqlAlchemySessionRepository(session))
 
 
+def get_list_active_sessions_by_user_use_case(
+    session: Session = Depends(get_db_session),
+) -> ListActiveSessionsByUserUseCase:
+    return ListActiveSessionsByUserUseCase(SqlAlchemySessionRepository(session))
+
+
 @router.get("/roles", response_model=list[RoleResponse])
 def list_roles(use_case: ListRolesUseCase = Depends(get_role_catalog_use_case)) -> Sequence[RoleDTO]:
     return use_case.execute()
@@ -104,6 +113,14 @@ def get_user(
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
     return user
+
+
+@router.get("/users/{user_id}/sessions/active", response_model=list[SessionResponse])
+def list_active_sessions_by_user(
+    user_id: UUID,
+    use_case: ListActiveSessionsByUserUseCase = Depends(get_list_active_sessions_by_user_use_case),
+):
+    return use_case.execute(user_id)
 
 
 @router.post("/sessions", response_model=SessionResponse)

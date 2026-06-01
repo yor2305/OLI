@@ -11,6 +11,7 @@ from app.modules.identity.presentation.routes import (
     get_authenticate_use_case,
     get_create_user_use_case,
     get_end_session_use_case,
+    get_list_active_sessions_by_user_use_case,
     get_list_users_use_case,
 )
 
@@ -68,6 +69,19 @@ class FakeEndSessionUseCase:
             ended_at=datetime(2026, 6, 1, 0, 1, tzinfo=timezone.utc),
             is_active=False,
         )
+
+
+class FakeListActiveSessionsByUserUseCase:
+    def execute(self, user_id: UUID):
+        return [
+            SessionDTO(
+                id=UUID("33333333-3333-3333-3333-333333333333"),
+                user_id=user_id,
+                started_at=datetime(2026, 6, 1, tzinfo=timezone.utc),
+                ended_at=None,
+                is_active=True,
+            )
+        ]
 
 
 def test_create_user_endpoint_returns_201() -> None:
@@ -151,3 +165,20 @@ def test_login_and_end_session_endpoints() -> None:
     assert login_response.json()["is_active"] is True
     assert end_response.status_code == 200
     assert end_response.json()["is_active"] is False
+
+
+def test_list_active_sessions_by_user_endpoint_returns_active_sessions() -> None:
+    app.dependency_overrides[get_list_active_sessions_by_user_use_case] = (
+        FakeListActiveSessionsByUserUseCase
+    )
+    client = TestClient(app)
+
+    response = client.get(
+        "/api/v1/identity/users/11111111-1111-1111-1111-111111111111/sessions/active"
+    )
+
+    app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["is_active"] is True

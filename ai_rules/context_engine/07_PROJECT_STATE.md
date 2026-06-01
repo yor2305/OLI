@@ -492,7 +492,7 @@ La ejecución local depende de Docker Desktop activo y de la disponibilidad del 
 
 R-008
 
-Existe riesgo de Data Drift si los scripts manuales de `database/schema/` y las migraciones Alembic evolucionan desalineados (nombres de constraints/FKs e índices).
+Riesgo mitigado parcialmente: se alinearon FKs e índices de `database/schema/` con Alembic para Identity Audit/Session. Persistir control en cambios futuros para evitar nuevo drift.
 
 ---
 
@@ -570,10 +570,10 @@ Fecha: 2026-06-01
 
 Área: Backend / Database / Security
 
-Descripción: Ejecutada autoevaluación profunda de diseño de datos del dominio Identity (modelo lógico/físico, relaciones, índices, consultas y escalabilidad). Endurecida validación de entrada con Pydantic en endpoints de Identity (EmailStr, restricciones de longitud, `extra=forbid`) y paginación/filtros seguros en listado de usuarios (`offset`, `limit`, `status`) para reducir superficie de abuso y mejorar mantenibilidad operativa.
+Descripción: Añadido endpoint de consulta de sesiones activas por usuario (`GET /identity/users/{user_id}/sessions/active`) con caso de uso dedicado y pruebas. Mitigado riesgo principal de Data Drift en Identity alineando scripts SQL manuales con Alembic (FK de `performed_by` en auditoría y convención `ix_` de índices).
 
-Commit: `0a315de` - `[BACKEND] Endurece validacion Identity y filtros seguros`
+Commit: `<pendiente>`
 
 Estado: COMPLETADO
 
-Próximo paso: Conectar frontend con datos reales del backend de Identity (login, registro, listado de usuarios) usando los nuevos parámetros validados del endpoint de usuarios.
+Próximo paso: Conectar frontend con datos reales del backend de Identity (login, registro, listado de usuarios y sesiones activas por usuario).

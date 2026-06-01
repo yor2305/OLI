@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS "LIN_IDENTITY_USER" (
     id UUID PRIMARY KEY,
     full_name VARCHAR(150) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
     status VARCHAR(30) NOT NULL,
     role_id UUID NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -18,8 +19,8 @@ CREATE TABLE IF NOT EXISTS "LIN_IDENTITY_USER" (
     CONSTRAINT fk_lin_identity_user_role FOREIGN KEY (role_id) REFERENCES "REF_IDENTITY_ROLE" (id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_lin_identity_user_role_id ON "LIN_IDENTITY_USER" (role_id);
-CREATE INDEX IF NOT EXISTS idx_lin_identity_user_status ON "LIN_IDENTITY_USER" (status);
+CREATE INDEX IF NOT EXISTS ix_lin_identity_user_role_id ON "LIN_IDENTITY_USER" (role_id);
+CREATE INDEX IF NOT EXISTS ix_lin_identity_user_status ON "LIN_IDENTITY_USER" (status);
 
 CREATE TABLE IF NOT EXISTS "HIS_IDENTITY_SESSION" (
     id UUID PRIMARY KEY,
@@ -31,5 +32,4 @@ CREATE TABLE IF NOT EXISTS "HIS_IDENTITY_SESSION" (
     CONSTRAINT fk_his_identity_session_user FOREIGN KEY (user_id) REFERENCES "LIN_IDENTITY_USER" (id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_his_identity_session_user_id ON "HIS_IDENTITY_SESSION" (user_id);
-CREATE INDEX IF NOT EXISTS idx_his_identity_session_is_active ON "HIS_IDENTITY_SESSION" (is_active);
+CREATE INDEX IF NOT EXISTS ix_his_identity_session_user_active ON "HIS_IDENTITY_SESSION" (user_id, is_active);
