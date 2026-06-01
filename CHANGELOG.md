@@ -10,6 +10,9 @@ Todos los cambios relevantes de OLI se registraran en este archivo.
 * Configuracion de OpenCode alineada con `ai_rules/`.
 * `AGENTS.md` y `README.md` iniciales.
 * Bootstrap inicial de estructura para backend, frontend, database, infrastructure, testing y observability.
+* Base técnica inicial de backend con FastAPI y endpoint `/api/v1/health`.
+* Base técnica inicial de frontend con React y Vite.
+* Base técnica inicial de database para el dominio Identity.
 
 ### Changed
 

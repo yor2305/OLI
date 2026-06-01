@@ -4,7 +4,7 @@
 
 ## Estado Oficial del Proyecto
 
-**Versión:** 1.2
+**Versión:** 1.3
 
 **Estado:** Activo
 
@@ -43,7 +43,7 @@ OpenCode Learning Intelligence (OLI)
 
 ## Estado Actual
 
-FASE DE DISEÑO FUNDACIONAL
+FASE DE IMPLEMENTACIÓN INICIAL
 
 ---
 
@@ -55,7 +55,7 @@ Pre-MVP
 
 ## Objetivo Actual
 
-Preparar la base estructural del repositorio de producto para habilitar el inicio controlado del desarrollo ejecutable.
+Construir el bootstrap técnico inicial del producto para habilitar el desarrollo funcional controlado del MVP.
 
 ---
 
@@ -85,13 +85,13 @@ Evaluar antes de avanzar.
 
 ## Fase Principal
 
-Diseño Arquitectónico
+Implementación
 
 ---
 
 ## Subfase Actual
 
-Preparación del arranque técnico del repositorio de producto.
+Bootstrap técnico inicial de backend, frontend y database.
 
 ---
 
@@ -281,6 +281,24 @@ Elementos operativos:
 
 ---
 
+## Bootstrap Técnico Inicial
+
+Estado: COMPLETADO
+
+Elementos operativos:
+
+* `backend/pyproject.toml`
+* `backend/src/app/main.py`
+* Router base y endpoint `/api/v1/health`
+* `frontend/package.json`
+* `frontend/vite.config.js`
+* `frontend/src/main.jsx`
+* `database/schema/001_identity_base.sql`
+* `database/seeds/001_identity_roles.sql`
+* `database/data_dictionary/identity_domain.md`
+
+---
+
 # 8. COMPONENTES EN CONSTRUCCIÓN
 
 ## Normalización de Rutas Documentales
@@ -316,14 +334,14 @@ Pendientes:
 
 ## Producto Ejecutable
 
-Estado: EN PREPARACIÓN
+Estado: EN PROGRESO
 
 Pendientes:
 
-* Bootstrap técnico dentro de `backend/`.
-* Bootstrap técnico dentro de `database/`.
-* Bootstrap técnico dentro de `frontend/`.
-* Artefactos iniciales dentro de `infrastructure/`, `testing/` y `observability/`.
+* Configuración ejecutable de Alembic.
+* Integración inicial de SQLAlchemy con el backend.
+* Primera pantalla funcional del frontend conectada al backend.
+* Contratos técnicos iniciales del dominio Identity.
 
 ---
 
@@ -430,7 +448,7 @@ Perder enfoque del producto real si la estructura base no evoluciona rápidament
 
 R-006
 
-La estructura base ya existe, pero aún no contiene implementaciones ejecutables ni contratos técnicos iniciales.
+La base técnica existe, pero aún no hay flujo funcional integrado entre frontend, backend y database.
 
 ---
 
@@ -438,13 +456,13 @@ La estructura base ya existe, pero aún no contiene implementaciones ejecutables
 
 Prioridad Máxima
 
-Iniciar el bootstrap técnico real del producto a partir de la estructura base ya creada.
+Iniciar la primera integración funcional del producto a partir del bootstrap técnico ya creado.
 
 Orden recomendado:
 
-1. Crear base técnica inicial de `backend/`.
-2. Crear base técnica inicial de `database/`.
-3. Crear base técnica inicial de `frontend/`.
+1. Integrar SQLAlchemy y Alembic en `backend/`.
+2. Definir el primer contrato funcional del dominio Identity.
+3. Conectar el frontend base con el endpoint de salud del backend.
 
 ---
 
@@ -508,10 +526,10 @@ Fecha: 2026-05-31
 
 Área: Gobierno Operativo / Configuración OpenCode
 
-Descripción: Inicializados Git, `CHANGELOG.md`, `.env.example` y la estructura base de backend, frontend, database, infrastructure, testing y observability.
+Descripción: Construida la base técnica inicial de backend, frontend y database sobre la estructura oficial del repositorio.
 
-Commit: `f908151` - `[ARCH] Preparada estructura base del repositorio de producto`
+Commit: Pendiente
 
 Estado: En progreso
 
-Próximo paso: Definir y construir el bootstrap técnico inicial del backend.
+Próximo paso: Integrar persistencia inicial del dominio Identity en el backend.

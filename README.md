@@ -4,14 +4,14 @@ Plataforma de aprendizaje adaptativo basada en agentes de inteligencia artificia
 
 ## Estado actual
 
-OLI se encuentra en fase de diseno fundacional y pre-MVP.
+OLI se encuentra en fase de implementacion inicial y pre-MVP.
 
 El foco actual del proyecto es consolidar:
 
 * Gobierno operativo de OpenCode
 * Contexto y trazabilidad documental
 * Base arquitectonica oficial
-* Preparacion del arranque del producto ejecutable
+* Bootstrap tecnico inicial de backend, frontend y database
 
 ## Estructura actual
 
@@ -40,6 +40,6 @@ OLI/
 
 ## Proximo paso oficial
 
-1. Construir la base tecnica inicial de backend.
-2. Construir la base tecnica inicial de base de datos.
-3. Construir la base tecnica inicial de frontend.
+1. Integrar SQLAlchemy y Alembic en el backend.
+2. Definir el primer contrato funcional del dominio Identity.
+3. Conectar el frontend base con el endpoint de salud del backend.
