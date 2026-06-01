@@ -40,6 +40,6 @@ OLI/
 
 ## Proximo paso oficial
 
-1. Inicializar y consolidar la trazabilidad Git.
-2. Preparar la estructura base del producto ejecutable.
-3. Construir el bootstrap tecnico de backend, frontend, base de datos e infraestructura.
+1. Construir la base tecnica inicial de backend.
+2. Construir la base tecnica inicial de base de datos.
+3. Construir la base tecnica inicial de frontend.

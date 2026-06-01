@@ -4,7 +4,7 @@
 
 ## Estado Oficial del Proyecto
 
-**Versión:** 1.1
+**Versión:** 1.2
 
 **Estado:** Activo
 
@@ -55,7 +55,7 @@ Pre-MVP
 
 ## Objetivo Actual
 
-Consolidar la capa de gobierno, contexto y trazabilidad para habilitar el arranque controlado del producto real.
+Preparar la base estructural del repositorio de producto para habilitar el inicio controlado del desarrollo ejecutable.
 
 ---
 
@@ -91,7 +91,7 @@ Diseño Arquitectónico
 
 ## Subfase Actual
 
-Normalización de gobierno operativo, contexto y trazabilidad de OpenCode.
+Preparación del arranque técnico del repositorio de producto.
 
 ---
 
@@ -267,6 +267,20 @@ Elementos operativos:
 
 ---
 
+## Trazabilidad de Repositorio
+
+Estado: COMPLETADO
+
+Elementos operativos:
+
+* Repositorio Git inicializado.
+* Commits descriptivos de base documental.
+* `README.md`
+* `CHANGELOG.md`
+* `.env.example`
+
+---
+
 # 8. COMPONENTES EN CONSTRUCCIÓN
 
 ## Normalización de Rutas Documentales
@@ -302,27 +316,14 @@ Pendientes:
 
 ## Producto Ejecutable
 
-Estado: NO INICIADO
+Estado: EN PREPARACIÓN
 
 Pendientes:
 
-* `backend/`
-* `frontend/`
-* `database/`
-* `infrastructure/`
-* `testing/`
-* `observability/`
-
----
-
-## Trazabilidad de Repositorio
-
-Estado: EN PROGRESO
-
-Pendientes:
-
-* `CHANGELOG.md`
-* `.env.example`
+* Bootstrap técnico dentro de `backend/`.
+* Bootstrap técnico dentro de `database/`.
+* Bootstrap técnico dentro de `frontend/`.
+* Artefactos iniciales dentro de `infrastructure/`, `testing/` y `observability/`.
 
 ---
 
@@ -423,13 +424,13 @@ Agregar MCPs sin estrategia clara ni beneficio verificable.
 
 R-005
 
-Perder enfoque del producto real debido a la construcción del sistema de gobernanza.
+Perder enfoque del producto real si la estructura base no evoluciona rápidamente hacia artefactos ejecutables.
 
 ---
 
 R-006
 
-Persisten huecos de trazabilidad operativa mientras no existan `CHANGELOG.md` y `.env.example`.
+La estructura base ya existe, pero aún no contiene implementaciones ejecutables ni contratos técnicos iniciales.
 
 ---
 
@@ -437,12 +438,13 @@ Persisten huecos de trazabilidad operativa mientras no existan `CHANGELOG.md` y 
 
 Prioridad Máxima
 
-Completar la trazabilidad operativa mínima y preparar el arranque del repositorio de producto.
+Iniciar el bootstrap técnico real del producto a partir de la estructura base ya creada.
 
 Orden recomendado:
 
-1. Crear `CHANGELOG.md` y `.env.example`.
-2. Preparar estructura base de `backend/`, `frontend/`, `database/`, `infrastructure/`, `testing/` y `observability/`.
+1. Crear base técnica inicial de `backend/`.
+2. Crear base técnica inicial de `database/`.
+3. Crear base técnica inicial de `frontend/`.
 
 ---
 
@@ -506,10 +508,10 @@ Fecha: 2026-05-31
 
 Área: Gobierno Operativo / Configuración OpenCode
 
-Descripción: Reorganizadas rutas documentales bajo `ai_rules/`, alineados `AGENTS.md` y `opencode.jsonc`, y creado `README.md` inicial.
+Descripción: Inicializados Git, `CHANGELOG.md`, `.env.example` y la estructura base de backend, frontend, database, infrastructure, testing y observability.
 
-Commit: `a9b7634` - `[DOC] Inicializada base documental y operativa de OLI`
+Commit: Pendiente
 
 Estado: En progreso
 
-Próximo paso: Crear `CHANGELOG.md`, `.env.example` y preparar la base del repositorio de producto.
+Próximo paso: Definir y construir el bootstrap técnico inicial del backend.
