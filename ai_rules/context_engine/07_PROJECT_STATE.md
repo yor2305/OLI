@@ -584,7 +584,7 @@ Fecha: 2026-06-01
 
 Descripción: Implementado primer slice backend del dominio Learning con catálogo de competencias. Añadidos entidad de dominio, repositorio, DTOs, casos de uso de creación/listado, endpoints REST, validación Pydantic, modelo SQLAlchemy, migración Alembic, snapshot SQL, diccionario de datos y pruebas unitarias/API.
 
-Commit: `<pendiente>`
+Commit: `9ababb0` - `[BACKEND] Implementa catalogo inicial de competencias`
 
 Estado: COMPLETADO
 
