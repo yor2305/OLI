@@ -530,7 +530,7 @@ Fecha: 2026-05-31
 
 Descripción: Integrados SQLAlchemy y Alembic en backend, definido el catálogo de roles como primer contrato técnico de Identity y conectada la pantalla inicial del frontend al healthcheck.
 
-Commit: Pendiente
+Commit: `6ba46ce` - `[ARCH] Integrada persistencia inicial de Identity`
 
 Estado: En progreso
 
