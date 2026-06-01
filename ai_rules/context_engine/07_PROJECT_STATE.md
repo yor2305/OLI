@@ -564,7 +564,7 @@ Fecha: 2026-05-31
 
 Descripción: Ajustado `Dockerfile` del backend para incluir Alembic, levantado el stack local con Docker Compose, ejecutadas migraciones reales y validada la integración de backend, frontend y PostgreSQL.
 
-Commit: Pendiente
+Commit: `41916ce` - `[INFRA] Validado stack local con Docker Compose`
 
 Estado: En progreso
 
