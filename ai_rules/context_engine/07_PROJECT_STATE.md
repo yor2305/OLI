@@ -510,7 +510,7 @@ Fecha: 2026-05-31
 
 Descripción: Inicializados Git, `CHANGELOG.md`, `.env.example` y la estructura base de backend, frontend, database, infrastructure, testing y observability.
 
-Commit: Pendiente
+Commit: `f908151` - `[ARCH] Preparada estructura base del repositorio de producto`
 
 Estado: En progreso
 
