@@ -41,7 +41,7 @@ def upgrade() -> None:
         sa.Column("competence_id", sa.UUID(), nullable=False),
         sa.Column("sequence_order", sa.Integer(), nullable=False),
         sa.ForeignKeyConstraint(["path_id"], ["LIN_LEARNING_PATH.id"], name="fk_lin_learning_path_competence_path_id_lin_learning_path"),
-        sa.ForeignKeyConstraint(["competence_id"], ["REF_LEARNING_COMPETENCE.id"], name="fk_lin_learning_path_competence_competence_id_ref_learning_competence"),
+        sa.ForeignKeyConstraint(["competence_id"], ["REF_LEARNING_COMPETENCE.id"], name="fk_lpc_competence_id_ref_learning_competence"),
         sa.PrimaryKeyConstraint("id", name="pk_lin_learning_path_competence"),
         sa.UniqueConstraint("path_id", "competence_id", name="uq_lin_learning_path_competence_path_competence"),
         sa.UniqueConstraint("path_id", "sequence_order", name="uq_lin_learning_path_competence_path_order"),
@@ -62,7 +62,7 @@ def upgrade() -> None:
         sa.CheckConstraint("status IN ('NOT_STARTED', 'IN_PROGRESS', 'IN_REINFORCEMENT', 'MASTERED')", name="ck_lin_learning_progress_status"),
         sa.ForeignKeyConstraint(["user_id"], ["LIN_IDENTITY_USER.id"], name="fk_lin_learning_progress_user_id_lin_identity_user"),
         sa.ForeignKeyConstraint(["path_id"], ["LIN_LEARNING_PATH.id"], name="fk_lin_learning_progress_path_id_lin_learning_path"),
-        sa.ForeignKeyConstraint(["competence_id"], ["REF_LEARNING_COMPETENCE.id"], name="fk_lin_learning_progress_competence_id_ref_learning_competence"),
+        sa.ForeignKeyConstraint(["competence_id"], ["REF_LEARNING_COMPETENCE.id"], name="fk_lp_competence_id_ref_learning_competence"),
         sa.PrimaryKeyConstraint("id", name="pk_lin_learning_progress"),
         sa.UniqueConstraint("path_id", "competence_id", name="uq_lin_learning_progress_path_competence"),
     )

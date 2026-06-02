@@ -41,7 +41,7 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(
             ["competence_id"],
             ["REF_LEARNING_COMPETENCE.id"],
-            name="fk_lin_assessment_exercise_competence_id_ref_learning_competence",
+            name="fk_lae_competence_id_ref_learning_competence",
         ),
         sa.PrimaryKeyConstraint("id", name="pk_lin_assessment_exercise"),
     )
@@ -61,12 +61,12 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(
             ["exercise_id"],
             ["LIN_ASSESSMENT_EXERCISE.id"],
-            name="fk_lin_assessment_student_answer_exercise_id_lin_assessment_exercise",
+            name="fk_asa_exercise_id_lin_assessment_exercise",
         ),
         sa.ForeignKeyConstraint(
             ["user_id"],
             ["LIN_IDENTITY_USER.id"],
-            name="fk_lin_assessment_student_answer_user_id_lin_identity_user",
+            name="fk_asa_user_id_lin_identity_user",
         ),
         sa.PrimaryKeyConstraint("id", name="pk_lin_assessment_student_answer"),
     )
@@ -90,7 +90,7 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(
             ["answer_id"],
             ["LIN_ASSESSMENT_STUDENT_ANSWER.id"],
-            name="fk_lin_assessment_evaluation_result_answer_id_lin_assessment_student_answer",
+            name="fk_aer_answer_id_lin_assessment_student_answer",
         ),
         sa.PrimaryKeyConstraint("id", name="pk_lin_assessment_evaluation_result"),
         sa.UniqueConstraint("answer_id", name="uq_lin_assessment_evaluation_result_answer"),

@@ -10,7 +10,7 @@
 
 **Clasificación:** Fuente Oficial de Estado y Continuidad
 
-**Última Actualización:** 2026-06-01
+**Última Actualización:** 2026-06-02
 
 ---
 
@@ -582,6 +582,18 @@ Riesgo mitigado: Assessment ya actualiza Learning Progress mediante `EvaluateAnd
 
 ---
 
+R-013
+
+`passlib` 1.7.4 es incompatible con `bcrypt` >= 4.2. El error `module 'bcrypt' has no attribute '__about__'` es atrapado y no bloquea la aplicación, pero passlib usa su propio backend. Monitorear logs de startup.
+
+---
+
+R-014
+
+Alembic crea tablas con nombres en mayúsculas (ej. `"REF_IDENTITY_ROLE"`) debido a que SQLAlchemy/Alembic cita identificadores con mayúsculas en PostgreSQL. El seed debe usar modelos ORM (que manejan el quoting correctamente) y no raw SQL, que PostgreSQL doblega a minúsculas.
+
+---
+
 # 12. SIGUIENTE PASO OFICIAL
 
 Prioridad Máxima
@@ -591,6 +603,8 @@ Consolidar la primera integración funcional del producto sobre la base técnica
 Orden recomendado:
 
 1. Implementar frontend `PNL_ASSESSMENT_RESULT` conectado a los endpoints reales de Assessment.
+2. Extraer paneles de AdminDashboard a componentes separados en `modules/admin/components/`.
+3. Agregar indicador visual de usuario autenticado (nombre, rol, botón de logout) en ambos dashboards.
 
 ---
 
@@ -689,5 +703,25 @@ Fecha: 2026-06-01
 Descripción: Integradas evaluaciones de Assessment con Learning Progress mediante `EvaluateAndSyncProgressUseCase`. Añadido `find_by_user_and_competence` al protocolo `LearningProgressRepository` e implementación SQLAlchemy. El caso de uso orquesta evaluación + búsqueda de `LearningProgress` + actualización con evidencia tipo `ASSESSMENT`. Fallo silencioso si no existe progreso o transición inválida. Mapeo `EvaluationLevel → LearningProgressStatus`. Endpoint `POST /api/v1/assessment/evaluations` actualizado para usar el nuevo caso de uso. 4 tests unitarios nuevos para el caso de uso integrado. Total: 55 tests passed.
 
 Commit recomendado: `[BACKEND] Integra Assessment con Learning Progress`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 4
+
+Fecha: 2026-06-02
+
+Área: Backend / Seed & Docker / E2E Validation
+
+Descripción:
+- Migrado seed de datos del script independiente `scripts/bootstrap.py` (que fallaba por quoting en PostgreSQL) a `backend/src/app/core/seed.py` usando modelos ORM de SQLAlchemy en lugar de raw SQL, integrado en el lifespan de FastAPI.
+- Corregido `docker-entrypoint.sh` para que la siembra ocurra en el ciclo de vida de la app, no en proceso separado.
+- Sembrados roles (STUDENT/TEACHER/ADMIN), usuarios de prueba (`student@oli.com`/`student123`, `admin@oli.com`/`admin123`, `teacher@oli.com`/`teacher123`), y 5 competencias (VAR_INTRO, COND_BASIC, LOOPS_BASIC, SQLI_BASIC, DOCKER_INTRO).
+- Verificado E2E real: login como estudiante, sesión estadoful, consulta de roles autorizada, frontend dashboard completo con métricas, agentes y progreso.
+- `passlib`/`bcrypt` 4.2.x sigue siendo incompatible pero el error es atrapado (no bloquea la app). Agregado R-013.
+- Documentado R-014: identificadores con mayúsculas en PostgreSQL requieren modelos ORM para quoting correcto.
+
+Commit recomendado: `[BACKEND] Seed data via ORM en lifecycle de la app`
 
 Estado: COMPLETADO

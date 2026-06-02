@@ -38,7 +38,7 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(
             ["progress_id"],
             ["LIN_LEARNING_PROGRESS.id"],
-            name="fk_his_learning_progress_evidence_progress_id_lin_learning_progress",
+            name="fk_his_lpe_progress_id_lin_learning_progress",
         ),
         sa.PrimaryKeyConstraint("id", name="pk_his_learning_progress_evidence"),
     )

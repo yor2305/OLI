@@ -55,3 +55,18 @@ Todos los cambios relevantes de OLI se registraran en este archivo.
 ### Changed
 
 * Actualizado `ai_rules/context_engine/07_PROJECT_STATE.md` con el estado operativo real.
+
+## 2026-06-02
+
+### Added
+
+* `backend/src/app/core/seed.py`: seed de datos usando modelos ORM (roles, usuarios, competencias) en el lifespan de FastAPI.
+
+### Changed
+
+* `backend/docker-entrypoint.sh`: removida llamada a `bootstrap.py`; seed ahora corre en el startup de la app.
+* `backend/src/app/main.py`: lifespan con seed via `SessionLocal` + manejo de errores silencioso.
+
+### Fixed
+
+* Incompatibilidad de quoting en PostgreSQL: tablas con mayúsculas (`"REF_IDENTITY_ROLE"`) no se encontraban con raw SQL sin quoting. Seed migrado a modelos ORM que manejan quoting correctamente.

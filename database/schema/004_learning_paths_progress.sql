@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS "LIN_LEARNING_PATH_COMPETENCE" (
     competence_id UUID NOT NULL,
     sequence_order INTEGER NOT NULL,
     CONSTRAINT fk_lin_learning_path_competence_path_id_lin_learning_path FOREIGN KEY (path_id) REFERENCES "LIN_LEARNING_PATH" (id),
-    CONSTRAINT fk_lin_learning_path_competence_competence_id_ref_learning_competence FOREIGN KEY (competence_id) REFERENCES "REF_LEARNING_COMPETENCE" (id),
+    CONSTRAINT fk_lpc_competence_id_ref_learning_competence FOREIGN KEY (competence_id) REFERENCES "REF_LEARNING_COMPETENCE" (id),
     CONSTRAINT uq_lin_learning_path_competence_path_competence UNIQUE (path_id, competence_id),
     CONSTRAINT uq_lin_learning_path_competence_path_order UNIQUE (path_id, sequence_order)
 );
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS "LIN_LEARNING_PROGRESS" (
     CONSTRAINT ck_lin_learning_progress_status CHECK (status IN ('NOT_STARTED', 'IN_PROGRESS', 'IN_REINFORCEMENT', 'MASTERED')),
     CONSTRAINT fk_lin_learning_progress_user_id_lin_identity_user FOREIGN KEY (user_id) REFERENCES "LIN_IDENTITY_USER" (id),
     CONSTRAINT fk_lin_learning_progress_path_id_lin_learning_path FOREIGN KEY (path_id) REFERENCES "LIN_LEARNING_PATH" (id),
-    CONSTRAINT fk_lin_learning_progress_competence_id_ref_learning_competence FOREIGN KEY (competence_id) REFERENCES "REF_LEARNING_COMPETENCE" (id),
+    CONSTRAINT fk_lp_competence_id_ref_learning_competence FOREIGN KEY (competence_id) REFERENCES "REF_LEARNING_COMPETENCE" (id),
     CONSTRAINT uq_lin_learning_progress_path_competence UNIQUE (path_id, competence_id)
 );
 
