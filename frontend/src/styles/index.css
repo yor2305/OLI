@@ -675,6 +675,225 @@ th {
   color: #bfd0f3;
 }
 
+.assessment-filter {
+  margin-bottom: 18px;
+}
+
+.assessment-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 18px;
+  border-top: 1px solid rgba(45, 75, 110, 0.08);
+  padding-top: 18px;
+}
+
+.assessment-exercise-list {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.assessment-exercise-item {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid rgba(45, 75, 110, 0.1);
+  border-radius: 16px;
+  background: #f8fbfb;
+  color: #1e2b41;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.assessment-exercise-item:hover {
+  border-color: rgba(45, 75, 110, 0.2);
+  background: #f0f6f5;
+}
+
+.assessment-exercise-item.selected {
+  border-color: #2d7d79;
+  background: #edf7f5;
+  box-shadow: 0 0 0 1px rgba(45, 125, 121, 0.15);
+}
+
+.assessment-exercise-item strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.94rem;
+}
+
+.assessment-exercise-item span {
+  color: #66778c;
+  font-size: 0.82rem;
+}
+
+.assessment-detail {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.assessment-detail h3 {
+  margin: 0;
+  color: #1e2b41;
+}
+
+.assessment-instructions {
+  margin: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f8fbfb;
+  border: 1px solid rgba(45, 75, 110, 0.08);
+  color: #3d526a;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.assessment-meta {
+  margin: 0;
+  color: #66778c;
+  font-size: 0.86rem;
+}
+
+.assessment-answer-form {
+  display: grid;
+  gap: 12px;
+}
+
+.assessment-answer-form label {
+  display: grid;
+  gap: 8px;
+  color: #5e6d82;
+  font-size: 0.9rem;
+}
+
+.assessment-answer-form textarea {
+  padding: 12px 14px;
+  border: 1px solid rgba(45, 75, 110, 0.12);
+  border-radius: 14px;
+  background: #ffffff;
+  color: #172033;
+  font: inherit;
+  resize: vertical;
+}
+
+.assessment-answer-form button {
+  padding: 12px 16px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2d7d79, #4fc4c0);
+  color: #ffffff;
+  font-weight: 700;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.assessment-answer-form button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(45, 125, 121, 0.28);
+}
+
+.assessment-answer-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.assessment-message {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+.assessment-message.success {
+  background: #e5f4ef;
+  color: #27584a;
+  border: 1px solid rgba(39, 88, 74, 0.15);
+}
+
+.assessment-message.error {
+  background: rgba(148, 35, 58, 0.12);
+  color: #7a1c32;
+  border: 1px solid rgba(245, 104, 140, 0.18);
+}
+
+.assessment-answer-history {
+  display: grid;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(45, 75, 110, 0.08);
+}
+
+.assessment-answer-card {
+  padding: 16px;
+  border: 1px solid rgba(45, 75, 110, 0.1);
+  border-radius: 18px;
+  background: #f8fbfb;
+  display: grid;
+  gap: 10px;
+}
+
+.assessment-answer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.assessment-answer-header small {
+  color: #66778c;
+  font-size: 0.82rem;
+}
+
+.assessment-answer-text {
+  margin: 0;
+  color: #3d526a;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  font-size: 0.92rem;
+}
+
+.assessment-evaluation-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #edf7f5;
+}
+
+.assessment-score-ring {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2d7d79, #4fc4c0);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.assessment-evaluation-detail strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #1e2b41;
+}
+
+.assessment-evaluation-detail p {
+  margin: 0;
+  color: #3d526a;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.assessment-evaluation-detail .assessment-score-ring + div {
+  flex: 1;
+}
+
 @media (max-width: 640px) {
   .student-app-shell {
     grid-template-columns: 1fr;

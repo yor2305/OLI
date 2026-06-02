@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { appConfig } from '../../../config/env.js'
 import { getUsers } from '../../identity/services/identityApi.js'
+import AssessmentPanel from '../../assessment/components/AssessmentPanel.jsx'
 import ActivePathPanel from '../components/student/ActivePathPanel.jsx'
 import AgentSelectionPanel from '../components/student/AgentSelectionPanel.jsx'
 import FeedbackPanel from '../components/student/FeedbackPanel.jsx'
@@ -159,6 +160,8 @@ export default function StudentDashboard() {
           <RecommendationsPanel competences={competences} />
           <FeedbackPanel masteredCount={masteredCount} reinforcementCount={reinforcementCount} />
         </section>
+
+        <AssessmentPanel userId={selectedUserId} competences={competences} />
       </section>
     </main>
   )
