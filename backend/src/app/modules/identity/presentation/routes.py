@@ -34,7 +34,6 @@ from app.modules.identity.infrastructure.persistence.repositories import (
 )
 from app.modules.identity.presentation.schemas import (
     CreateUserRequest,
-    ErrorResponse,
     LoginRequest,
     ListUsersQuery,
     RoleResponse,
@@ -42,6 +41,7 @@ from app.modules.identity.presentation.schemas import (
     UpdateUserStatusRequest,
     UserResponse,
 )
+from app.shared.authorization import AuthenticatedUser, get_current_user, require_role
 from app.shared.db.session import get_db_session
 
 router = APIRouter(prefix="/identity", tags=["identity"])
@@ -120,6 +120,7 @@ def list_users(
     limit: int = Query(default=50, ge=1, le=100),
     status: UserStatus | None = Query(default=None),
     use_case: ListUsersUseCase = Depends(get_list_users_use_case),
+    _: AuthenticatedUser = Depends(require_role("ADMIN", "TEACHER")),
 ) -> Sequence[UserDTO]:
     query = ListUsersQuery(offset=offset, limit=limit, status=status)
     return use_case.execute(offset=query.offset, limit=query.limit, status=query.status)
@@ -129,7 +130,10 @@ def list_users(
 def get_user(
     user_id: UUID,
     use_case: GetUserUseCase = Depends(get_user_use_case),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> UserDTO:
+    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver este usuario")
     user = use_case.execute(user_id)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
@@ -141,6 +145,7 @@ def update_user_status(
     user_id: UUID,
     request: UpdateUserStatusRequest,
     use_case: UpdateUserStatusUseCase = Depends(get_update_user_status_use_case),
+    _: AuthenticatedUser = Depends(require_role("ADMIN")),
 ) -> UserDTO:
     try:
         return use_case.execute(user_id=user_id, status=request.status)
@@ -152,7 +157,10 @@ def update_user_status(
 def list_active_sessions_by_user(
     user_id: UUID,
     use_case: ListActiveSessionsByUserUseCase = Depends(get_list_active_sessions_by_user_use_case),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> Sequence[SessionResponse]:
+    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver estas sesiones")
     return use_case.execute(user_id)
 
 
@@ -173,6 +181,7 @@ def login(
 def end_session(
     session_id: UUID,
     use_case: EndSessionUseCase = Depends(get_end_session_use_case),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> SessionResponse:
     try:
         return use_case.execute(session_id)

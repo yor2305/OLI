@@ -14,7 +14,9 @@ from app.modules.identity.presentation.routes import (
     get_list_active_sessions_by_user_use_case,
     get_list_users_use_case,
     get_update_user_status_use_case,
+    get_user_use_case,
 )
+from tests.helpers import override_auth_admin, override_auth_student, VALID_SESSION_HEADER
 
 
 class FakeCreateUserUseCase:
@@ -153,9 +155,10 @@ def test_create_user_endpoint_validates_password_length() -> None:
 
 def test_list_users_endpoint_returns_users() -> None:
     app.dependency_overrides[get_list_users_use_case] = FakeListUsersUseCase
+    override_auth_admin()
     client = TestClient(app)
 
-    response = client.get("/api/v1/identity/users?offset=0&limit=10&status=ACTIVE")
+    response = client.get("/api/v1/identity/users?offset=0&limit=10&status=ACTIVE", headers=VALID_SESSION_HEADER)
 
     app.dependency_overrides.clear()
 
@@ -166,13 +169,17 @@ def test_list_users_endpoint_returns_users() -> None:
 def test_login_and_end_session_endpoints() -> None:
     app.dependency_overrides[get_authenticate_use_case] = FakeAuthenticateUseCase
     app.dependency_overrides[get_end_session_use_case] = FakeEndSessionUseCase
+    override_auth_student()
     client = TestClient(app)
 
     login_response = client.post(
         "/api/v1/identity/sessions",
         json={"email": "ada@example.com", "password": "secret123"},
     )
-    end_response = client.post("/api/v1/identity/sessions/22222222-2222-2222-2222-222222222222/end")
+    end_response = client.post(
+        "/api/v1/identity/sessions/22222222-2222-2222-2222-222222222222/end",
+        headers=VALID_SESSION_HEADER,
+    )
 
     app.dependency_overrides.clear()
 
@@ -186,10 +193,12 @@ def test_list_active_sessions_by_user_endpoint_returns_active_sessions() -> None
     app.dependency_overrides[get_list_active_sessions_by_user_use_case] = (
         FakeListActiveSessionsByUserUseCase
     )
+    override_auth_student()
     client = TestClient(app)
 
     response = client.get(
-        "/api/v1/identity/users/11111111-1111-1111-1111-111111111111/sessions/active"
+        "/api/v1/identity/users/11111111-1111-1111-1111-111111111111/sessions/active",
+        headers=VALID_SESSION_HEADER,
     )
 
     app.dependency_overrides.clear()
@@ -201,11 +210,13 @@ def test_list_active_sessions_by_user_endpoint_returns_active_sessions() -> None
 
 def test_update_user_status_endpoint_updates_status() -> None:
     app.dependency_overrides[get_update_user_status_use_case] = FakeUpdateUserStatusUseCase
+    override_auth_admin()
     client = TestClient(app)
 
     response = client.patch(
         "/api/v1/identity/users/11111111-1111-1111-1111-111111111111/status",
         json={"status": "BLOCKED"},
+        headers=VALID_SESSION_HEADER,
     )
 
     app.dependency_overrides.clear()
@@ -216,11 +227,13 @@ def test_update_user_status_endpoint_updates_status() -> None:
 
 def test_update_user_status_endpoint_validates_status_value() -> None:
     app.dependency_overrides[get_update_user_status_use_case] = FakeUpdateUserStatusUseCase
+    override_auth_admin()
     client = TestClient(app)
 
     response = client.patch(
         "/api/v1/identity/users/11111111-1111-1111-1111-111111111111/status",
         json={"status": "UNKNOWN"},
+        headers=VALID_SESSION_HEADER,
     )
 
     app.dependency_overrides.clear()

@@ -20,7 +20,9 @@ from app.modules.learning.presentation.routes import (
     get_list_competences_use_case,
     get_list_learning_paths_by_user_use_case,
     get_list_learning_progress_by_path_use_case,
+    get_update_learning_progress_use_case,
 )
+from tests.helpers import override_auth_admin, override_auth_student, VALID_SESSION_HEADER
 
 
 class FakeCreateCompetenceUseCase:
@@ -116,8 +118,24 @@ class FakeListLearningProgressByPathUseCase:
         ]
 
 
+class FakeUpdateLearningProgressUseCase:
+    def execute(self, dto):
+        now = datetime(2026, 6, 1, tzinfo=timezone.utc)
+        return LearningProgressDTO(
+            id=dto.progress_id,
+            user_id=UUID("11111111-1111-1111-1111-111111111111"),
+            path_id=UUID("55555555-5555-5555-5555-555555555555"),
+            competence_id=UUID("44444444-4444-4444-4444-444444444444"),
+            status=dto.status,
+            evidence_count=1,
+            created_at=now,
+            updated_at=now,
+        )
+
+
 def test_create_competence_endpoint_returns_201() -> None:
     app.dependency_overrides[get_create_competence_use_case] = FakeCreateCompetenceUseCase
+    override_auth_admin()
     client = TestClient(app)
 
     response = client.post(
@@ -129,6 +147,7 @@ def test_create_competence_endpoint_returns_201() -> None:
             "domain": "programming",
             "level": "BASIC",
         },
+        headers=VALID_SESSION_HEADER,
     )
 
     app.dependency_overrides.clear()
@@ -138,6 +157,7 @@ def test_create_competence_endpoint_returns_201() -> None:
 
 def test_create_competence_endpoint_validates_payload() -> None:
     app.dependency_overrides[get_create_competence_use_case] = FakeCreateCompetenceUseCase
+    override_auth_admin()
     client = TestClient(app)
 
     response = client.post(
@@ -149,6 +169,7 @@ def test_create_competence_endpoint_validates_payload() -> None:
             "domain": "ai",
             "level": "UNKNOWN",
         },
+        headers=VALID_SESSION_HEADER,
     )
 
     app.dependency_overrides.clear()
@@ -157,9 +178,10 @@ def test_create_competence_endpoint_validates_payload() -> None:
 
 def test_list_competences_endpoint_returns_catalog() -> None:
     app.dependency_overrides[get_list_competences_use_case] = FakeListCompetencesUseCase
+    override_auth_student()
     client = TestClient(app)
 
-    response = client.get("/api/v1/learning/competences?offset=0&limit=10&domain=PROGRAMMING")
+    response = client.get("/api/v1/learning/competences?offset=0&limit=10&domain=PROGRAMMING", headers=VALID_SESSION_HEADER)
 
     app.dependency_overrides.clear()
     assert response.status_code == 200
@@ -168,6 +190,7 @@ def test_list_competences_endpoint_returns_catalog() -> None:
 
 def test_create_learning_path_endpoint_returns_201() -> None:
     app.dependency_overrides[get_create_learning_path_use_case] = FakeCreateLearningPathUseCase
+    override_auth_student()
     client = TestClient(app)
 
     response = client.post(
@@ -178,6 +201,7 @@ def test_create_learning_path_endpoint_returns_201() -> None:
             "objective": "Aprender fundamentos iniciales de programación.",
             "competence_ids": ["44444444-4444-4444-4444-444444444444"],
         },
+        headers=VALID_SESSION_HEADER,
     )
 
     app.dependency_overrides.clear()
@@ -187,6 +211,7 @@ def test_create_learning_path_endpoint_returns_201() -> None:
 
 def test_create_learning_path_endpoint_validates_payload() -> None:
     app.dependency_overrides[get_create_learning_path_use_case] = FakeCreateLearningPathUseCase
+    override_auth_student()
     client = TestClient(app)
 
     response = client.post(
@@ -197,6 +222,7 @@ def test_create_learning_path_endpoint_validates_payload() -> None:
             "objective": "short",
             "competence_ids": [],
         },
+        headers=VALID_SESSION_HEADER,
     )
 
     app.dependency_overrides.clear()
@@ -207,9 +233,10 @@ def test_list_learning_paths_by_user_endpoint_returns_paths() -> None:
     app.dependency_overrides[get_list_learning_paths_by_user_use_case] = (
         FakeListLearningPathsByUserUseCase
     )
+    override_auth_student()
     client = TestClient(app)
 
-    response = client.get("/api/v1/learning/users/11111111-1111-1111-1111-111111111111/paths")
+    response = client.get("/api/v1/learning/users/11111111-1111-1111-1111-111111111111/paths", headers=VALID_SESSION_HEADER)
 
     app.dependency_overrides.clear()
     assert response.status_code == 200
@@ -220,10 +247,51 @@ def test_list_learning_progress_by_path_endpoint_returns_progress() -> None:
     app.dependency_overrides[get_list_learning_progress_by_path_use_case] = (
         FakeListLearningProgressByPathUseCase
     )
+    override_auth_student()
     client = TestClient(app)
 
-    response = client.get("/api/v1/learning/paths/55555555-5555-5555-5555-555555555555/progress")
+    response = client.get("/api/v1/learning/paths/55555555-5555-5555-5555-555555555555/progress", headers=VALID_SESSION_HEADER)
 
     app.dependency_overrides.clear()
     assert response.status_code == 200
     assert response.json()[0]["status"] == "NOT_STARTED"
+
+
+def test_update_learning_progress_endpoint_returns_updated_progress() -> None:
+    app.dependency_overrides[get_update_learning_progress_use_case] = FakeUpdateLearningProgressUseCase
+    override_auth_student()
+    client = TestClient(app)
+
+    response = client.patch(
+        "/api/v1/learning/progress/66666666-6666-6666-6666-666666666666",
+        json={
+            "status": "IN_PROGRESS",
+            "evidence_type": "manual",
+            "evidence_summary": "El estudiante inicio la competencia con ejercicio guiado.",
+        },
+        headers=VALID_SESSION_HEADER,
+    )
+
+    app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert response.json()["status"] == "IN_PROGRESS"
+    assert response.json()["evidence_count"] == 1
+
+
+def test_update_learning_progress_endpoint_validates_payload() -> None:
+    app.dependency_overrides[get_update_learning_progress_use_case] = FakeUpdateLearningProgressUseCase
+    override_auth_student()
+    client = TestClient(app)
+
+    response = client.patch(
+        "/api/v1/learning/progress/66666666-6666-6666-6666-666666666666",
+        json={
+            "status": "UNKNOWN",
+            "evidence_type": "!",
+            "evidence_summary": "short",
+        },
+        headers=VALID_SESSION_HEADER,
+    )
+
+    app.dependency_overrides.clear()
+    assert response.status_code == 422

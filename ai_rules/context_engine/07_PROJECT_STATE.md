@@ -4,7 +4,7 @@
 
 ## Estado Oficial del Proyecto
 
-**Versión:** 1.4
+**Versión:** 2.1
 
 **Estado:** Activo
 
@@ -91,7 +91,7 @@ Implementación
 
 ## Subfase Actual
 
-Implementación inicial del dominio Learning: rutas de aprendizaje, progreso inicial, persistencia, API REST y pruebas.
+Implementación backend del Assessment MVP: ejercicios, respuestas de estudiante y evaluación manual inicial.
 
 ---
 
@@ -195,6 +195,7 @@ Documentos operativos bajo `ai_rules/core/`:
 * 03_AGENT_MASTER.md
 * 04_ARCHITECTURE_OVERVIEW.md
 * 05_DOMAIN_MODEL.md
+* `docs/architecture/OLI_OFFICIAL_BLUEPRINT.md`
 
 ---
 
@@ -264,6 +265,7 @@ Elementos operativos:
 
 * `opencode.jsonc`
 * `AGENTS.md`
+* Comando `/mejorarprompts` registrado para mejorar prompts desde OpenCode.
 
 ---
 
@@ -364,9 +366,15 @@ Hitos alcanzados:
 * Frontend Identity conectado con datos reales del backend: registro, login, listado paginado, actualización de estado y sesiones activas.
 * Backend Learning inicial: catálogo de competencias con endpoint de creación/listado, DTOs, validación Pydantic, repositorio SQLAlchemy, migración Alembic y diccionario de datos.
 * Backend Learning Path inicial: creación/listado de rutas por usuario y consulta de progreso inicial por ruta, con persistencia relacional sobre competencias.
+* Backend Learning Progress: actualización de progreso con evidencia mínima, control de transiciones en dominio, endpoint `PATCH /api/v1/learning/progress/{progress_id}`, tabla histórica `HIS_LEARNING_PROGRESS_EVIDENCE`, ADR-003, snapshot SQL, diccionario de datos con diagrama conceptual y pruebas unitarias/API.
+* Frontend Learning Progress: `PNL_LEARNING_PROGRESS` integrado con endpoints reales para seleccionar usuario, crear rutas con competencias existentes, consultar progreso por ruta y actualizar progreso con evidencia manual sin duplicar reglas de transición.
+* Frontend Student Dashboard: `PNL_DASHBOARD_STUDENT` implementado como pantalla principal con sidebar, resumen de estudiante, métricas reales, ruta activa, agentes especializados, progreso por competencia, recomendaciones y feedback pedagógico.
+* Documento de auditoría UX/UI y prompt Stitch: `docs/design/OLI_WEB_DESIGN_AUDIT_AND_STITCH_PROMPT.md`.
+* Backend Assessment MVP: módulo `assessment` con dominio, DTOs, casos de uso, repositorios, modelos SQLAlchemy, endpoints REST, migración Alembic, snapshot SQL, diccionario de datos, ADR-006 y pruebas unitarias/API.
 * Sesión de base de datos con commit automático y rollback en errores.
 * Auditoría de usuarios: tabla `AUD_IDENTITY_USER_LOG` con JSONB para valores previos/nuevos.
 * Correcciones de calidad: naming convention de constraints, CryptContext centralizado, índice compuesto en sesiones, integridad referencial con manejo de IntegrityError.
+* Autorización real (estadoful vía `X-Session-Id`): capa compartida `shared/authorization.py` con `get_current_user`, `require_role`, `get_session_id`; protegidos 10 endpoints críticos de Identity, Learning y Assessment; 2 pruebas de autorización (51 total).
 
 ---
 
@@ -459,6 +467,46 @@ Aprobado mediante `ADR-002`.
 
 ---
 
+DA-008
+
+La actualización de progreso de aprendizaje deberá basarse en evidencia mínima registrada en tabla histórica y validar transiciones desde el dominio.
+
+Estado:
+
+Aprobado mediante `ADR-003`.
+
+---
+
+DA-009
+
+OLI adoptara el blueprint arquitectonico oficial como guia de crecimiento modular, manteniendo Monolito Modular Evolutivo, Clean Architecture, DDD ligero, vertical slices y trazabilidad Panel -> Endpoint -> Use Case -> Entity -> Table.
+
+Estado:
+
+Aprobado mediante `ADR-004`.
+
+---
+
+DA-010
+
+El frontend integrara el flujo de progreso Learning como vertical slice modular bajo `frontend/src/modules/learning`, manteniendo las reglas de transicion en el dominio backend y trazabilidad Panel -> Endpoint -> Use Case -> Entity -> Table.
+
+Estado:
+
+Aprobado mediante `ADR-005`.
+
+---
+
+DA-011
+
+Assessment MVP se implementara con evaluacion manual inicial, sin IA ni actualizacion automatica de Learning Progress en este slice, manteniendo Assessment como bounded context separado y referenciando competencias Learning.
+
+Estado:
+
+Aprobado mediante `ADR-006`.
+
+---
+
 # 11. RIESGOS ACTUALES
 
 R-001
@@ -493,7 +541,7 @@ Perder enfoque del producto real si la estructura base no evoluciona rápidament
 
 R-006
 
-Riesgo mitigado: el frontend ya consume endpoints reales de Identity para roles, usuarios, registro, login, estado de usuario y sesiones activas. Mantener control al incorporar autorización real.
+Riesgo superado: autorización real implementada con sesiones estadoful, capa `shared/authorization.py`, header `X-Session-Id` y verificación de roles en endpoints críticos de Identity, Learning y Assessment. Mantener control en futuros endpoints para protegerlos consistentemente.
 
 ---
 
@@ -509,6 +557,30 @@ Riesgo mitigado: se alinearon FKs e índices de `database/schema/` con Alembic p
 
 ---
 
+R-009
+
+La evidencia mínima de progreso todavía no está integrada con Assessment; mantenerla como trazabilidad inicial y evitar asumir que reemplaza evaluaciones formales.
+
+---
+
+R-010
+
+La pantalla `PNL_LEARNING_PROGRESS` depende de usuarios y competencias existentes; mantener seeds o datos de prueba controlados para facilitar validación funcional del flujo.
+
+---
+
+R-011
+
+Riesgo mitigado: Stitch MCP ya fue corregido para usar OAuth access token generado por wrapper local. Reiniciar OpenCode si el proceso MCP viejo sigue cargado en memoria.
+
+---
+
+R-012
+
+Assessment MVP todavia no actualiza Learning Progress automaticamente; mantener separacion hasta definir contrato formal Assessment -> Learning con evidencia pedagogica.
+
+---
+
 # 12. SIGUIENTE PASO OFICIAL
 
 Prioridad Máxima
@@ -517,9 +589,8 @@ Consolidar la primera integración funcional del producto sobre la base técnica
 
 Orden recomendado:
 
-1. Implementar actualización de progreso de aprendizaje con evidencias mínimas.
-2. Implementar auditoría de acciones críticas vía `AUD_IDENTITY_USER_LOG`.
-3. Diseñar estrategia de autorización real para endpoints sensibles de Identity y Learning.
+1. Integrar evidencias formales desde Assessment hacia Learning Progress mediante caso de uso explicito.
+2. Implementar frontend `PNL_ASSESSMENT_RESULT` conectado a los endpoints reales de Assessment.
 
 ---
 
@@ -579,14 +650,30 @@ El documento será considerado exitoso cuando cualquier agente, conversación o 
 
 # ÚLTIMA ACTIVIDAD
 
+## Actividad 1
+
 Fecha: 2026-06-01
 
-Área: Backend / Learning
+Área: Backend / Authentication & Authorization
 
-Descripción: Implementado segundo slice backend del dominio Learning con rutas de aprendizaje y progreso inicial. Añadidas entidades, repositorios, DTOs, casos de uso, endpoints REST, validación Pydantic, modelos SQLAlchemy, migración Alembic, snapshot SQL, diccionario de datos actualizado y pruebas unitarias/API.
+Descripción: Implementada autorización estadoful real para 10 endpoints críticos de Identity, Learning y Assessment. Añadida capa compartida `backend/src/app/shared/authorization.py` con `get_session_id` (header `X-Session-Id`), `get_current_user` (validación de sesión + usuario activo + rol), y `require_role` (factory de dependencia por roles). Header `X-Session-Id` ahora opcional para evitar 422 de FastAPI, con 401 explícito cuando falta. Protegidos: listado de usuarios, cambio de estado, cierre de sesión, CRUD de competencias, rutas, progreso y ejercicios/evaluaciones. Añadidas 2 pruebas específicas de autorización (validación de 401 en todos los endpoints protegidos + header inválido). Total: 51 tests passed.
 
-Commit: `ba4f0ec` - `[BACKEND] Implementa rutas y progreso inicial Learning`
+Commit recomendado: `[BACKEND] Autorización real con sesiones estadoful`
 
 Estado: COMPLETADO
 
-Próximo paso: Implementar actualización de progreso de aprendizaje con evidencia mínima y controles de transición de estado.
+Próximo paso: Integrar evidencias formales desde Assessment hacia Learning Progress mediante caso de uso explicito.
+
+---
+
+## Actividad 2
+
+Fecha: 2026-06-01
+
+Área: Backend / Assessment
+
+Descripción: Implementado Assessment MVP backend como bounded context separado. Añadidas entidades `Exercise`, `StudentAnswer` y `EvaluationResult`; casos de uso para crear ejercicios, registrar respuestas, listar ejercicios/respuestas, evaluar manualmente y consultar resultado; endpoints REST bajo `/api/v1/assessment`; modelos SQLAlchemy; migracion Alembic `20260601_0007`; snapshot SQL; diccionario de datos; ADR-006 y pruebas unitarias/API. Pruebas backend completas ejecutadas con `49 passed`.
+
+Commit recomendado: `[BACKEND] Implementa Assessment MVP`
+
+Estado: COMPLETADO

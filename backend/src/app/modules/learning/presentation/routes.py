@@ -6,6 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.modules.learning.application.commands.create_competence import CreateCompetenceUseCase
 from app.modules.learning.application.commands.create_learning_path import CreateLearningPathUseCase
+from app.modules.learning.application.commands.update_learning_progress import (
+    UpdateLearningProgressUseCase,
+)
 from app.modules.learning.application.dto.competence_dto import (
     CompetenceDTO,
     CreateCompetenceDTO,
@@ -14,10 +17,13 @@ from app.modules.learning.application.dto.learning_path_dto import (
     CreateLearningPathDTO,
     LearningPathDTO,
     LearningProgressDTO,
+    UpdateLearningProgressDTO,
 )
 from app.modules.learning.application.errors import (
     CompetenceCodeAlreadyExistsError,
     CompetenceNotFoundError,
+    LearningProgressNotFoundError,
+    LearningProgressTransitionNotAllowedError,
 )
 from app.modules.learning.application.queries.list_competences import ListCompetencesUseCase
 from app.modules.learning.application.queries.list_learning_paths import (
@@ -38,7 +44,9 @@ from app.modules.learning.presentation.schemas import (
     LearningPathResponse,
     LearningProgressResponse,
     ListCompetencesQuery,
+    UpdateLearningProgressRequest,
 )
+from app.shared.authorization import AuthenticatedUser, get_current_user, require_role
 from app.shared.db.session import get_db_session
 
 router = APIRouter(prefix="/learning", tags=["learning"])
@@ -78,6 +86,12 @@ def get_list_learning_progress_by_path_use_case(
     return ListLearningProgressByPathUseCase(SqlAlchemyLearningProgressRepository(session))
 
 
+def get_update_learning_progress_use_case(
+    session: Session = Depends(get_db_session),
+) -> UpdateLearningProgressUseCase:
+    return UpdateLearningProgressUseCase(SqlAlchemyLearningProgressRepository(session))
+
+
 @router.post(
     "/competences",
     response_model=CompetenceResponse,
@@ -86,6 +100,7 @@ def get_list_learning_progress_by_path_use_case(
 def create_competence(
     request: CreateCompetenceRequest,
     use_case: CreateCompetenceUseCase = Depends(get_create_competence_use_case),
+    _: AuthenticatedUser = Depends(require_role("ADMIN", "TEACHER")),
 ) -> CompetenceDTO:
     dto = CreateCompetenceDTO(
         code=request.code,
@@ -107,6 +122,7 @@ def list_competences(
     domain: str | None = Query(default=None, min_length=3, max_length=80),
     active_only: bool = Query(default=True),
     use_case: ListCompetencesUseCase = Depends(get_list_competences_use_case),
+    _: AuthenticatedUser = Depends(get_current_user),
 ) -> Sequence[CompetenceDTO]:
     query = ListCompetencesQuery(
         offset=offset,
@@ -126,6 +142,7 @@ def list_competences(
 def create_learning_path(
     request: CreateLearningPathRequest,
     use_case: CreateLearningPathUseCase = Depends(get_create_learning_path_use_case),
+    _: AuthenticatedUser = Depends(get_current_user),
 ) -> LearningPathDTO:
     dto = CreateLearningPathDTO(
         user_id=request.user_id,
@@ -143,7 +160,10 @@ def create_learning_path(
 def list_learning_paths_by_user(
     user_id: UUID,
     use_case: ListLearningPathsByUserUseCase = Depends(get_list_learning_paths_by_user_use_case),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> Sequence[LearningPathDTO]:
+    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver estas rutas")
     return use_case.execute(user_id)
 
 
@@ -151,5 +171,27 @@ def list_learning_paths_by_user(
 def list_learning_progress_by_path(
     path_id: UUID,
     use_case: ListLearningProgressByPathUseCase = Depends(get_list_learning_progress_by_path_use_case),
+    _: AuthenticatedUser = Depends(get_current_user),
 ) -> Sequence[LearningProgressDTO]:
     return use_case.execute(path_id)
+
+
+@router.patch("/progress/{progress_id}", response_model=LearningProgressResponse)
+def update_learning_progress(
+    progress_id: UUID,
+    request: UpdateLearningProgressRequest,
+    use_case: UpdateLearningProgressUseCase = Depends(get_update_learning_progress_use_case),
+    _: AuthenticatedUser = Depends(get_current_user),
+) -> LearningProgressDTO:
+    dto = UpdateLearningProgressDTO(
+        progress_id=progress_id,
+        status=request.status,
+        evidence_type=request.evidence_type,
+        evidence_summary=request.evidence_summary,
+    )
+    try:
+        return use_case.execute(dto)
+    except LearningProgressNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except LearningProgressTransitionNotAllowedError as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
