@@ -1,5 +1,5 @@
-import IdentityDashboard from '../modules/identity/pages/IdentityDashboard.jsx'
+import StudentDashboard from '../modules/learning/pages/StudentDashboard.jsx'
 
 export default function App() {
-  return <IdentityDashboard />
+  return <StudentDashboard />
 }

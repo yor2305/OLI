@@ -2,7 +2,12 @@ from collections.abc import Sequence
 from typing import Protocol
 from uuid import UUID
 
-from app.modules.learning.domain.entities import Competence, LearningPath, LearningProgress
+from app.modules.learning.domain.entities import (
+    Competence,
+    LearningPath,
+    LearningProgress,
+    LearningProgressEvidence,
+)
 
 
 class CompetenceRepository(Protocol):
@@ -33,3 +38,9 @@ class LearningProgressRepository(Protocol):
         competence_ids: Sequence[UUID],
     ) -> Sequence[LearningProgress]: ...
     def list_by_path(self, path_id: UUID) -> Sequence[LearningProgress]: ...
+    def find_by_id(self, progress_id: UUID) -> LearningProgress | None: ...
+    def find_by_user_and_competence(
+        self, user_id: UUID, competence_id: UUID
+    ) -> LearningProgress | None: ...
+    def update(self, progress: LearningProgress) -> LearningProgress: ...
+    def add_evidence(self, evidence: LearningProgressEvidence) -> LearningProgressEvidence: ...

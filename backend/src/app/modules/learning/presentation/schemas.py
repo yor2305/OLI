@@ -3,7 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.modules.learning.domain.entities import CompetenceLevel
+from app.modules.learning.domain.entities import CompetenceLevel, LearningProgressStatus
 
 
 class CreateCompetenceRequest(BaseModel):
@@ -65,3 +65,11 @@ class LearningProgressResponse(BaseModel):
     evidence_count: int
     created_at: datetime
     updated_at: datetime
+
+
+class UpdateLearningProgressRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    status: LearningProgressStatus
+    evidence_type: str = Field(min_length=3, max_length=40, pattern=r"^[A-Za-z0-9_-]+$")
+    evidence_summary: str = Field(min_length=10, max_length=500)

@@ -19,7 +19,7 @@ from app.modules.assessment.domain.entities import (
 from app.modules.assessment.presentation.routes import (
     get_answer_evaluation_use_case,
     get_create_exercise_use_case,
-    get_evaluate_student_answer_use_case,
+    get_evaluate_and_sync_progress_use_case,
     get_list_exercises_use_case,
     get_list_user_answers_use_case,
     get_submit_student_answer_use_case,
@@ -206,7 +206,7 @@ def test_list_user_answers_endpoint_returns_answers() -> None:
 
 
 def test_evaluate_answer_endpoint_returns_201() -> None:
-    app.dependency_overrides[get_evaluate_student_answer_use_case] = FakeEvaluateStudentAnswerUseCase
+    app.dependency_overrides[get_evaluate_and_sync_progress_use_case] = FakeEvaluateStudentAnswerUseCase
     override_auth_admin()
     client = TestClient(app)
 
@@ -227,7 +227,7 @@ def test_evaluate_answer_endpoint_returns_201() -> None:
 
 
 def test_evaluate_answer_endpoint_validates_score() -> None:
-    app.dependency_overrides[get_evaluate_student_answer_use_case] = FakeEvaluateStudentAnswerUseCase
+    app.dependency_overrides[get_evaluate_and_sync_progress_use_case] = FakeEvaluateStudentAnswerUseCase
     override_auth_admin()
     client = TestClient(app)
 

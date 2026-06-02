@@ -11,6 +11,7 @@ from app.modules.learning.domain.entities import (
     LearningPath,
     LearningPathStatus,
     LearningProgress,
+    LearningProgressEvidence,
     LearningProgressStatus,
 )
 from app.modules.learning.domain.errors import DuplicateCompetenceCodeError
@@ -23,6 +24,7 @@ from app.modules.learning.infrastructure.persistence.models import (
     CompetenceModel,
     LearningPathCompetenceModel,
     LearningPathModel,
+    LearningProgressEvidenceModel,
     LearningProgressModel,
 )
 
@@ -177,6 +179,55 @@ class SqlAlchemyLearningProgressRepository(LearningProgressRepository):
             .order_by(LearningProgressModel.created_at.asc())
         ).all()
         return [self._to_entity(model) for model in models]
+
+    def find_by_id(self, progress_id: UUID) -> LearningProgress | None:
+        model = self._session.get(LearningProgressModel, progress_id)
+        return self._to_entity(model) if model else None
+
+    def find_by_user_and_competence(
+        self, user_id: UUID, competence_id: UUID
+    ) -> LearningProgress | None:
+        model = self._session.scalar(
+            select(LearningProgressModel)
+            .where(
+                LearningProgressModel.user_id == user_id,
+                LearningProgressModel.competence_id == competence_id,
+            )
+            .order_by(LearningProgressModel.updated_at.desc())
+        )
+        return self._to_entity(model) if model else None
+
+    def update(self, progress: LearningProgress) -> LearningProgress:
+        model = self._session.get(LearningProgressModel, progress.id)
+        if model is None:
+            raise ValueError(f"Progreso no encontrado: {progress.id}")
+        model.status = progress.status.value
+        model.evidence_count = progress.evidence_count
+        self._session.flush()
+        self._session.refresh(model)
+        return self._to_entity(model)
+
+    def add_evidence(self, evidence: LearningProgressEvidence) -> LearningProgressEvidence:
+        model = LearningProgressEvidenceModel(
+            id=evidence.id,
+            progress_id=evidence.progress_id,
+            previous_status=evidence.previous_status.value,
+            new_status=evidence.new_status.value,
+            evidence_type=evidence.evidence_type,
+            evidence_summary=evidence.evidence_summary,
+        )
+        self._session.add(model)
+        self._session.flush()
+        self._session.refresh(model)
+        return LearningProgressEvidence(
+            id=model.id,
+            progress_id=model.progress_id,
+            previous_status=LearningProgressStatus(model.previous_status),
+            new_status=LearningProgressStatus(model.new_status),
+            evidence_type=model.evidence_type,
+            evidence_summary=model.evidence_summary,
+            created_at=model.created_at,
+        )
 
     @staticmethod
     def _to_entity(model: LearningProgressModel) -> LearningProgress:

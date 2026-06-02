@@ -97,3 +97,27 @@ class LearningProgressModel(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
+
+
+class LearningProgressEvidenceModel(Base):
+    __tablename__ = "HIS_LEARNING_PROGRESS_EVIDENCE"
+    __table_args__ = (
+        CheckConstraint(
+            "previous_status IN ('NOT_STARTED', 'IN_PROGRESS', 'IN_REINFORCEMENT', 'MASTERED')",
+            name="his_learning_progress_evidence_previous_status",
+        ),
+        CheckConstraint(
+            "new_status IN ('NOT_STARTED', 'IN_PROGRESS', 'IN_REINFORCEMENT', 'MASTERED')",
+            name="his_learning_progress_evidence_new_status",
+        ),
+        Index("ix_his_learning_progress_evidence_progress_id", "progress_id"),
+        Index("ix_his_learning_progress_evidence_created_at", "created_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    progress_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_LEARNING_PROGRESS.id"))
+    previous_status: Mapped[str] = mapped_column(String(30))
+    new_status: Mapped[str] = mapped_column(String(30))
+    evidence_type: Mapped[str] = mapped_column(String(40))
+    evidence_summary: Mapped[str] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

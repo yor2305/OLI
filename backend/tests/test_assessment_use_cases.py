@@ -4,6 +4,9 @@ from uuid import UUID
 import pytest
 
 from app.modules.assessment.application.commands.create_exercise import CreateExerciseUseCase
+from app.modules.assessment.application.commands.evaluate_and_sync_progress import (
+    EvaluateAndSyncProgressUseCase,
+)
 from app.modules.assessment.application.commands.evaluate_student_answer import (
     EvaluateStudentAnswerUseCase,
 )
@@ -30,7 +33,16 @@ from app.modules.assessment.domain.entities import (
     ExerciseType,
     StudentAnswer,
 )
-from app.modules.learning.domain.entities import Competence, CompetenceLevel
+from app.modules.learning.application.commands.update_learning_progress import (
+    UpdateLearningProgressUseCase,
+)
+from app.modules.learning.domain.entities import (
+    Competence,
+    CompetenceLevel,
+    LearningProgress,
+    LearningProgressEvidence,
+    LearningProgressStatus,
+)
 
 
 NOW = datetime(2026, 6, 1, tzinfo=timezone.utc)
@@ -162,6 +174,47 @@ def build_exercise() -> Exercise:
     )
 
 
+class InMemoryLearningProgressRepository:
+    def __init__(self, progress: LearningProgress | None = None) -> None:
+        self.progress = progress
+        self.evidences: list[LearningProgressEvidence] = []
+        self.update_count = 0
+
+    def create_initial_for_path(self, *, user_id, path_id, competence_ids):
+        return []
+
+    def list_by_path(self, path_id):
+        return [self.progress] if self.progress else []
+
+    def find_by_id(self, progress_id):
+        return self.progress if self.progress and self.progress.id == progress_id else None
+
+    def find_by_user_and_competence(self, user_id, competence_id):
+        return self.progress if self.progress else None
+
+    def update(self, progress):
+        self.progress = progress
+        self.update_count += 1
+        return progress
+
+    def add_evidence(self, evidence):
+        self.evidences.append(evidence)
+        return evidence
+
+
+def build_learning_progress() -> LearningProgress:
+    return LearningProgress(
+        id=UUID("66666666-6666-6666-6666-666666666666"),
+        user_id=USER_ID,
+        path_id=UUID("55555555-5555-5555-5555-555555555555"),
+        competence_id=COMPETENCE_ID,
+        status=LearningProgressStatus.IN_PROGRESS,
+        evidence_count=0,
+        created_at=NOW,
+        updated_at=NOW,
+    )
+
+
 def build_answer() -> StudentAnswer:
     return StudentAnswer(
         id=ANSWER_ID,
@@ -277,5 +330,105 @@ def test_evaluate_answer_rejects_duplicate_result() -> None:
                 score=90,
                 level=EvaluationLevel.MASTERED,
                 feedback_summary="Intento de segunda evaluacion para la misma respuesta.",
+            )
+        )
+
+
+def test_evaluate_and_sync_creates_evaluation_and_updates_progress() -> None:
+    answer_repo = InMemoryAnswerRepository(build_answer())
+    result_repo = InMemoryEvaluationResultRepository()
+    exercise_repo = InMemoryExerciseRepository(build_exercise())
+    progress_repo = InMemoryLearningProgressRepository(build_learning_progress())
+    update_use_case = UpdateLearningProgressUseCase(progress_repo)
+    use_case = EvaluateAndSyncProgressUseCase(
+        answer_repo, result_repo, exercise_repo, progress_repo, update_use_case,
+    )
+
+    result = use_case.execute(
+        EvaluateStudentAnswerDTO(
+            answer_id=ANSWER_ID,
+            score=88,
+            level=EvaluationLevel.MASTERED,
+            feedback_summary="Buen dominio conceptual.",
+        )
+    )
+
+    assert result.score == 88
+    assert result.level == EvaluationLevel.MASTERED
+    assert answer_repo.answer.status == AnswerStatus.EVALUATED
+    assert progress_repo.update_count == 1
+    assert progress_repo.progress.status == LearningProgressStatus.MASTERED
+    assert len(progress_repo.evidences) == 1
+    assert progress_repo.evidences[0].evidence_type == "ASSESSMENT"
+    assert progress_repo.evidences[0].new_status == LearningProgressStatus.MASTERED
+
+
+def test_evaluate_and_sync_skips_progress_when_no_exercise() -> None:
+    answer_repo = InMemoryAnswerRepository(build_answer())
+    result_repo = InMemoryEvaluationResultRepository()
+    exercise_repo = InMemoryExerciseRepository(None)
+    progress_repo = InMemoryLearningProgressRepository(build_learning_progress())
+    update_use_case = UpdateLearningProgressUseCase(progress_repo)
+    use_case = EvaluateAndSyncProgressUseCase(
+        answer_repo, result_repo, exercise_repo, progress_repo, update_use_case,
+    )
+
+    result = use_case.execute(
+        EvaluateStudentAnswerDTO(
+            answer_id=ANSWER_ID,
+            score=70,
+            level=EvaluationLevel.IN_PROGRESS,
+            feedback_summary="Evaluacion sin progreso asociado.",
+        )
+    )
+
+    assert result.score == 70
+    assert progress_repo.update_count == 0
+
+
+def test_evaluate_and_sync_skips_progress_when_no_progress_record() -> None:
+    answer_repo = InMemoryAnswerRepository(build_answer())
+    result_repo = InMemoryEvaluationResultRepository()
+    exercise_repo = InMemoryExerciseRepository(build_exercise())
+    progress_repo = InMemoryLearningProgressRepository(None)
+    update_use_case = UpdateLearningProgressUseCase(progress_repo)
+    use_case = EvaluateAndSyncProgressUseCase(
+        answer_repo, result_repo, exercise_repo, progress_repo, update_use_case,
+    )
+
+    result = use_case.execute(
+        EvaluateStudentAnswerDTO(
+            answer_id=ANSWER_ID,
+            score=60,
+            level=EvaluationLevel.NEEDS_REINFORCEMENT,
+            feedback_summary="Evaluacion sin progreso asociado.",
+        )
+    )
+
+    assert result.score == 60
+    assert progress_repo.update_count == 0
+
+
+def test_evaluate_and_sync_still_returns_evaluation_when_duplicate() -> None:
+    existing = EvaluationResult(
+        answer_id=ANSWER_ID, score=70, level=EvaluationLevel.IN_PROGRESS,
+        feedback_summary="Evaluacion previa.", evaluated_at=NOW,
+    )
+    answer_repo = InMemoryAnswerRepository(build_answer())
+    result_repo = InMemoryEvaluationResultRepository(existing)
+    exercise_repo = InMemoryExerciseRepository(build_exercise())
+    progress_repo = InMemoryLearningProgressRepository(build_learning_progress())
+    update_use_case = UpdateLearningProgressUseCase(progress_repo)
+    use_case = EvaluateAndSyncProgressUseCase(
+        answer_repo, result_repo, exercise_repo, progress_repo, update_use_case,
+    )
+
+    with pytest.raises(EvaluationResultAlreadyExistsError):
+        use_case.execute(
+            EvaluateStudentAnswerDTO(
+                answer_id=ANSWER_ID,
+                score=90,
+                level=EvaluationLevel.MASTERED,
+                feedback_summary="Segundo intento de evaluacion.",
             )
         )

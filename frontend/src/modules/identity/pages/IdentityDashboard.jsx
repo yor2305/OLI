@@ -144,7 +144,6 @@ export default function IdentityDashboard() {
   }
 
   return (
-    <main className="app-shell">
       <section className="dashboard-shell">
         <header className="hero-card">
           <p className="eyebrow">OpenCode Learning Intelligence</p>
@@ -183,6 +182,5 @@ export default function IdentityDashboard() {
           />
         </section>
       </section>
-    </main>
   )
 }

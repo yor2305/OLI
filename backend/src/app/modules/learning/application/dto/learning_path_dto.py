@@ -19,6 +19,14 @@ class CreateLearningPathDTO:
 
 
 @dataclass(frozen=True)
+class UpdateLearningProgressDTO:
+    progress_id: UUID
+    status: LearningProgressStatus
+    evidence_type: str
+    evidence_summary: str
+
+
+@dataclass(frozen=True)
 class LearningPathDTO:
     id: UUID
     user_id: UUID

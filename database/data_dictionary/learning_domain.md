@@ -82,3 +82,62 @@ Campos principales:
 * `user_id`
 * `path_id`
 * `status`
+
+## HIS_LEARNING_PROGRESS_EVIDENCE
+
+Tabla historica para evidencias minimas de avance asociadas al progreso de aprendizaje.
+
+Proposito:
+
+* Registrar cada actualizacion de progreso con estado anterior, estado nuevo y evidencia declarada.
+* Mantener trazabilidad pedagogica sin mezclar historico dentro de la tabla operativa `LIN_LEARNING_PROGRESS`.
+* Preparar integracion futura con Assessment sin acoplamiento prematuro.
+
+Campos principales:
+
+* `id`: identificador UUID de la evidencia.
+* `progress_id`: relacion con `LIN_LEARNING_PROGRESS`.
+* `previous_status`: estado anterior del progreso.
+* `new_status`: nuevo estado del progreso.
+* `evidence_type`: clasificacion minima de la evidencia, por ejemplo `MANUAL`, `EXERCISE`, `ASSESSMENT`.
+* `evidence_summary`: descripcion breve de la evidencia que justifica el cambio.
+* `created_at`: fecha de registro de la evidencia.
+
+Indices principales:
+
+* `progress_id`
+* `created_at`
+
+## Diagrama conceptual de relaciones
+
+```text
+LIN_IDENTITY_USER
+    |
+    | 1:N
+    v
+LIN_LEARNING_PATH
+    |
+    | 1:N
+    v
+LIN_LEARNING_PATH_COMPETENCE ---- N:1 ---- REF_LEARNING_COMPETENCE
+    |
+    | deriva progreso inicial
+    v
+LIN_LEARNING_PROGRESS ---- 1:N ---- HIS_LEARNING_PROGRESS_EVIDENCE
+```
+
+## Evaluacion de estructura actual
+
+Fortalezas:
+
+* Las tablas respetan convenciones oficiales: `REF_`, `LIN_` y `HIS_`.
+* `REF_LEARNING_COMPETENCE` separa catalogo de competencias de datos operativos.
+* `LIN_LEARNING_PATH_COMPETENCE` preserva orden pedagogico y evita duplicados por ruta.
+* `LIN_LEARNING_PROGRESS` mantiene el estado operativo actual por ruta y competencia.
+* `HIS_LEARNING_PROGRESS_EVIDENCE` mantiene historial sin sobrecargar la tabla operativa.
+
+Mejoras futuras recomendadas:
+
+* Evaluar tablas `PAR_` cuando existan parametros administrables reales, por ejemplo tipos de evidencia o politicas de transicion configurables.
+* Evaluar indices compuestos cuando existan consultas reales por `user_id`, `path_id` y `status` con volumen significativo.
+* Vincular evidencias con Assessment cuando existan evaluaciones, respuestas y resultados formales.

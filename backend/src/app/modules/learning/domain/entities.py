@@ -3,6 +3,8 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID, uuid4
 
+from app.modules.learning.domain.errors import InvalidLearningProgressTransitionError
+
 
 class CompetenceLevel(StrEnum):
     BASIC = "BASIC"
@@ -21,6 +23,20 @@ class LearningProgressStatus(StrEnum):
     IN_PROGRESS = "IN_PROGRESS"
     IN_REINFORCEMENT = "IN_REINFORCEMENT"
     MASTERED = "MASTERED"
+
+
+ALLOWED_PROGRESS_TRANSITIONS: dict[LearningProgressStatus, set[LearningProgressStatus]] = {
+    LearningProgressStatus.NOT_STARTED: {LearningProgressStatus.IN_PROGRESS},
+    LearningProgressStatus.IN_PROGRESS: {
+        LearningProgressStatus.IN_REINFORCEMENT,
+        LearningProgressStatus.MASTERED,
+    },
+    LearningProgressStatus.IN_REINFORCEMENT: {
+        LearningProgressStatus.IN_PROGRESS,
+        LearningProgressStatus.MASTERED,
+    },
+    LearningProgressStatus.MASTERED: {LearningProgressStatus.IN_REINFORCEMENT},
+}
 
 
 @dataclass(frozen=True)
@@ -64,3 +80,44 @@ class LearningProgress:
     evidence_count: int = 0
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    def transition_to(self, new_status: LearningProgressStatus) -> "LearningProgress":
+        if new_status == self.status:
+            return LearningProgress(
+                id=self.id,
+                user_id=self.user_id,
+                path_id=self.path_id,
+                competence_id=self.competence_id,
+                status=self.status,
+                evidence_count=self.evidence_count + 1,
+                created_at=self.created_at,
+                updated_at=self.updated_at,
+            )
+
+        allowed_statuses = ALLOWED_PROGRESS_TRANSITIONS[self.status]
+        if new_status not in allowed_statuses:
+            raise InvalidLearningProgressTransitionError(
+                f"Transicion de progreso no permitida: {self.status.value} -> {new_status.value}"
+            )
+
+        return LearningProgress(
+            id=self.id,
+            user_id=self.user_id,
+            path_id=self.path_id,
+            competence_id=self.competence_id,
+            status=new_status,
+            evidence_count=self.evidence_count + 1,
+            created_at=self.created_at,
+            updated_at=self.updated_at,
+        )
+
+
+@dataclass(frozen=True)
+class LearningProgressEvidence:
+    id: UUID = field(default_factory=uuid4)
+    progress_id: UUID = field(default_factory=uuid4)
+    previous_status: LearningProgressStatus = LearningProgressStatus.NOT_STARTED
+    new_status: LearningProgressStatus = LearningProgressStatus.IN_PROGRESS
+    evidence_type: str = "MANUAL"
+    evidence_summary: str = ""
+    created_at: datetime | None = None

@@ -375,6 +375,7 @@ Hitos alcanzados:
 * Auditoría de usuarios: tabla `AUD_IDENTITY_USER_LOG` con JSONB para valores previos/nuevos.
 * Correcciones de calidad: naming convention de constraints, CryptContext centralizado, índice compuesto en sesiones, integridad referencial con manejo de IntegrityError.
 * Autorización real (estadoful vía `X-Session-Id`): capa compartida `shared/authorization.py` con `get_current_user`, `require_role`, `get_session_id`; protegidos 10 endpoints críticos de Identity, Learning y Assessment; 2 pruebas de autorización (51 total).
+* Integración Assessment → Learning Progress: `EvaluateAndSyncProgressUseCase` que orquesta evaluación + actualización de progreso con evidencia tipo `ASSESSMENT`; fallo silencioso si no existe progreso o transición inválida; mapeo `EvaluationLevel → LearningProgressStatus`.
 
 ---
 
@@ -559,7 +560,7 @@ Riesgo mitigado: se alinearon FKs e índices de `database/schema/` con Alembic p
 
 R-009
 
-La evidencia mínima de progreso todavía no está integrada con Assessment; mantenerla como trazabilidad inicial y evitar asumir que reemplaza evaluaciones formales.
+Riesgo mitigado: Assessment ya actualiza Learning Progress mediante `EvaluateAndSyncProgressUseCase` con evidencia tipo `ASSESSMENT` y fallo silencioso ante transiciones inválidas. Mantener control en casos de uso futuros para no duplicar lógica.
 
 ---
 
@@ -577,7 +578,7 @@ Riesgo mitigado: Stitch MCP ya fue corregido para usar OAuth access token genera
 
 R-012
 
-Assessment MVP todavia no actualiza Learning Progress automaticamente; mantener separacion hasta definir contrato formal Assessment -> Learning con evidencia pedagogica.
+Riesgo mitigado: Assessment ya actualiza Learning Progress mediante `EvaluateAndSyncProgressUseCase` con evidencia tipo `ASSESSMENT` y fallo silencioso ante transiciones inválidas. Mantener control en casos de uso futuros para no duplicar lógica.
 
 ---
 
@@ -589,8 +590,7 @@ Consolidar la primera integración funcional del producto sobre la base técnica
 
 Orden recomendado:
 
-1. Integrar evidencias formales desde Assessment hacia Learning Progress mediante caso de uso explicito.
-2. Implementar frontend `PNL_ASSESSMENT_RESULT` conectado a los endpoints reales de Assessment.
+1. Implementar frontend `PNL_ASSESSMENT_RESULT` conectado a los endpoints reales de Assessment.
 
 ---
 
@@ -675,5 +675,19 @@ Fecha: 2026-06-01
 Descripción: Implementado Assessment MVP backend como bounded context separado. Añadidas entidades `Exercise`, `StudentAnswer` y `EvaluationResult`; casos de uso para crear ejercicios, registrar respuestas, listar ejercicios/respuestas, evaluar manualmente y consultar resultado; endpoints REST bajo `/api/v1/assessment`; modelos SQLAlchemy; migracion Alembic `20260601_0007`; snapshot SQL; diccionario de datos; ADR-006 y pruebas unitarias/API. Pruebas backend completas ejecutadas con `49 passed`.
 
 Commit recomendado: `[BACKEND] Implementa Assessment MVP`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 3
+
+Fecha: 2026-06-01
+
+Área: Backend / Assessment-Learning Integration
+
+Descripción: Integradas evaluaciones de Assessment con Learning Progress mediante `EvaluateAndSyncProgressUseCase`. Añadido `find_by_user_and_competence` al protocolo `LearningProgressRepository` e implementación SQLAlchemy. El caso de uso orquesta evaluación + búsqueda de `LearningProgress` + actualización con evidencia tipo `ASSESSMENT`. Fallo silencioso si no existe progreso o transición inválida. Mapeo `EvaluationLevel → LearningProgressStatus`. Endpoint `POST /api/v1/assessment/evaluations` actualizado para usar el nuevo caso de uso. 4 tests unitarios nuevos para el caso de uso integrado. Total: 55 tests passed.
+
+Commit recomendado: `[BACKEND] Integra Assessment con Learning Progress`
 
 Estado: COMPLETADO

@@ -4,9 +4,9 @@
   // =========================
   // MODELOS
   // =========================
-  "model": "openai/gpt-5.4",
-  "small_model": "openai/gpt-5.4",
-  "enabled_providers": ["openai"],
+  //"model": "openai/gpt-5.4",
+  //"small_model": "openai/gpt-5.4",
+  //"enabled_providers": ["openai"],
 
   // =========================
   // COMPORTAMIENTO GENERAL
@@ -45,11 +45,23 @@
   // PERMISOS
   // =========================
   "permission": {
-    "edit": "ask",
-    "bash": "ask",
-    "webfetch": "ask",
-    "websearch": "ask",
-    "write": "ask"
+    //"edit": "ask",
+    "edit": "allow",
+    "bash": "allow",
+    "webfetch": "allow",
+    "websearch": "allow",
+    "write": "allow"
+  },
+
+  // =========================
+  // COMANDOS PERSONALIZADOS
+  // =========================
+  "command": {
+    "mejorarprompts": {
+      "description": "Convierte ideas vagas en prompts profesionales, claros y precisos.",
+      "agent": "plan",
+      "template": "Actua como un Prompt Engineer senior especializado en Claude, OpenCode, aprendizaje tecnico guiado, arquitectura de APIs con FastAPI y desarrollo seguro.\n\nTu mision es tomar la solicitud del usuario y convertirla en un prompt optimizado, claro, estructurado y profesional.\n\nInstrucciones:\n- Identifica la intencion real del usuario.\n- Corrige ambiguedades.\n- Agrega contexto tecnico util cuando falte.\n- Manten la intencion original.\n- Haz el prompt mas preciso, accionable y efectivo.\n- Evita saturarlo innecesariamente.\n- Si aplica, orienta el prompt para aprendizaje progresivo y comprension real, no solo generacion de codigo.\n\nDevuelve exactamente:\n\n## Prompt optimizado\n[escribe aqui el prompt final listo para usar]\n\n## Mejoras realizadas\n- [mejora 1]\n- [mejora 2]\n- [mejora 3]\n\n## Version breve\n[una version mas corta del prompt, si aplica]\n\nSolicitud original:\n{{args}}"
+    }
   },
 
   // =========================
@@ -97,14 +109,38 @@
       }
     },
 
-  "playwright": {
-  "type": "local",
-  "enabled": false,
-  "command": [
-    "npx",
-    "-y",
-    "@playwright/mcp@latest"
-  ]}
-  
-}
+    "sentry": {
+      "type": "remote",
+      "url": "https://mcp.sentry.dev/mcp",
+      "oauth": {}
+    },
+
+    "stitch": {
+      "type": "local",
+      "enabled": true,
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        ".opencode/scripts/stitch-proxy.ps1"
+      ],
+      "environment": {
+        "NO_COLOR": "1",
+        "CI": "1"
+      },
+      "timeout": 30000
+    },
+
+    "playwright": {
+      "type": "local",
+      "enabled": false,
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest"
+      ]
+    }
+  }
 }
