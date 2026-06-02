@@ -1,43 +1,27 @@
-import { appConfig } from '../../../config/env.js'
-
-async function request(path, options = {}) {
-  const response = await fetch(`${appConfig.apiBaseUrl}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers ?? {}),
-    },
-    ...options,
-  })
-
-  if (!response.ok) {
-    const payload = await response.json().catch(() => null)
-    throw new Error(payload?.detail ?? 'No fue posible completar la solicitud')
-  }
-
-  return response.json()
-}
+import { api } from '../../../shared/api/client.js'
 
 export function getCompetences() {
-  return request('/learning/competences?offset=0&limit=100&active_only=true')
+  return api('/learning/competences?offset=0&limit=100&active_only=true')
+}
+
+export function createCompetence(payload) {
+  return api('/learning/competences', { method: 'POST', body: JSON.stringify(payload) })
 }
 
 export function getLearningPathsByUser(userId) {
-  return request(`/learning/users/${userId}/paths`)
+  return api(`/learning/users/${userId}/paths`)
 }
 
 export function createLearningPath(payload) {
-  return request('/learning/paths', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  })
+  return api('/learning/paths', { method: 'POST', body: JSON.stringify(payload) })
 }
 
 export function getLearningProgressByPath(pathId) {
-  return request(`/learning/paths/${pathId}/progress`)
+  return api(`/learning/paths/${pathId}/progress`)
 }
 
 export function updateLearningProgress(progressId, payload) {
-  return request(`/learning/progress/${progressId}`, {
+  return api(`/learning/progress/${progressId}`, {
     method: 'PATCH',
     body: JSON.stringify(payload),
   })
