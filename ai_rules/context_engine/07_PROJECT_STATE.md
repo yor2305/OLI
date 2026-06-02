@@ -376,6 +376,9 @@ Hitos alcanzados:
 * Correcciones de calidad: naming convention de constraints, CryptContext centralizado, índice compuesto en sesiones, integridad referencial con manejo de IntegrityError.
 * Autorización real (estadoful vía `X-Session-Id`): capa compartida `shared/authorization.py` con `get_current_user`, `require_role`, `get_session_id`; protegidos 10 endpoints críticos de Identity, Learning y Assessment; 2 pruebas de autorización (51 total).
 * Integración Assessment → Learning Progress: `EvaluateAndSyncProgressUseCase` que orquesta evaluación + actualización de progreso con evidencia tipo `ASSESSMENT`; fallo silencioso si no existe progreso o transición inválida; mapeo `EvaluationLevel → LearningProgressStatus`.
+* Frontend Admin Dashboard: `PNL_ADMIN_DASHBOARD` con 3 paneles extraídos (`UsersPanel`, `CreateExercisePanel`, `EvaluateAnswersPanel`) conectados a endpoints reales de Identity, Learning y Assessment.
+* Frontend Auth UX: `UserBadge` con nombre, rol y logout en ambos dashboards; spinner de carga inicial; cierre de sesión en frontend y backend.
+* Backend `GET /identity/users/me`: endpoint público autenticado que retorna perfil del usuario según `X-Session-Id`.
 
 ---
 
@@ -723,5 +726,28 @@ Descripción:
 - Documentado R-014: identificadores con mayúsculas en PostgreSQL requieren modelos ORM para quoting correcto.
 
 Commit recomendado: `[BACKEND] Seed data via ORM en lifecycle de la app`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 5
+
+Fecha: 2026-06-02
+
+Área: Frontend / Admin Extraction & Auth UX
+
+Descripción:
+- Extraídos 3 paneles de `AdminDashboard.jsx` a componentes separados en `modules/admin/components/`: `UsersPanel.jsx`, `CreateExercisePanel.jsx`, `EvaluateAnswersPanel.jsx`.
+- Creado `shared/components/UserBadge.jsx`: componente reutilizable que muestra nombre, rol y botón de logout del usuario autenticado.
+- Añadida ruta backend `GET /identity/users/me` para obtener el perfil del usuario desde la sesión activa.
+- Mejorado `AuthContext`: ahora persiste perfil de usuario (`user`) además de la sesión, obtiene datos al refrescar página, cierra sesión en backend al hacer logout.
+- Añadido spinner de carga en `App.jsx` mientras se verifica la sesión almacenada.
+- Añadido `UserBadge` a `StudentSidebar.jsx` y al header de `AdminDashboard.jsx`.
+- CSS añadido para `.user-badge` (flex row, nombre/rol/logout).
+- Verificado: build frontend (50 módulos, 0 errores), tests backend (55 passed).
+- `authenticator`: Se importa `UserBadge` en `AdminDashboard` y `StudentSidebar`; se inyecta `logout` que cierra sesión tanto en frontend (localStorage) como backend (`POST /sessions/{id}/end`).
+
+Commit recomendado: `[FRONTEND] Extrae paneles admin, UserBadge, /users/me endpoint`
 
 Estado: COMPLETADO

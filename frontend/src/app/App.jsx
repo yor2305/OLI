@@ -6,7 +6,16 @@ import StudentDashboard from '../modules/learning/pages/StudentDashboard.jsx'
 function AppContent() {
   const { session, loading } = useAuth()
 
-  if (loading) return null
+  if (loading) {
+    return (
+      <main className="auth-shell">
+        <section className="auth-card" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
+          <span className="auth-brand">OLI</span>
+          <p style={{ marginTop: '1rem', opacity: 0.7 }}>Verificando sesion...</p>
+        </section>
+      </main>
+    )
+  }
 
   if (!session) return <LoginPage />
 

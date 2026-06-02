@@ -126,6 +126,14 @@ def list_users(
     return use_case.execute(offset=query.offset, limit=query.limit, status=query.status)
 
 
+@router.get("/users/me", response_model=UserResponse)
+def get_current_user_profile(
+    use_case: GetUserUseCase = Depends(get_user_use_case),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> UserDTO:
+    return use_case.execute(current_user.id)
+
+
 @router.get("/users/{user_id}", response_model=UserResponse)
 def get_user(
     user_id: UUID,

@@ -70,3 +70,19 @@ Todos los cambios relevantes de OLI se registraran en este archivo.
 ### Fixed
 
 * Incompatibilidad de quoting en PostgreSQL: tablas con mayúsculas (`"REF_IDENTITY_ROLE"`) no se encontraban con raw SQL sin quoting. Seed migrado a modelos ORM que manejan quoting correctamente.
+
+## 2026-06-02 (v2)
+
+### Added
+
+* `frontend/src/modules/admin/components/UsersPanel.jsx`, `CreateExercisePanel.jsx`, `EvaluateAnswersPanel.jsx`: paneles extraídos de AdminDashboard.
+* `frontend/src/shared/components/UserBadge.jsx`: componente reutilizable con nombre, rol y botón de logout.
+* `backend/src/app/modules/identity/presentation/routes.py`: endpoint `GET /identity/users/me` para obtener perfil del usuario autenticado.
+
+### Changed
+
+* `frontend/src/shared/auth/AuthContext.jsx`: ahora persiste perfil de usuario (`user`), cierra sesión en backend al hacer logout, refresca perfil al cargar página.
+* `frontend/src/app/App.jsx`: añadido spinner de carga durante verificación de sesión.
+* `frontend/src/modules/learning/components/student/StudentSidebar.jsx`: integrado `UserBadge` al final del sidebar.
+* `frontend/src/modules/admin/pages/AdminDashboard.jsx`: reemplazado logout inline por `UserBadge`; simplificados imports.
+* `frontend/src/styles/index.css`: añadidas clases `.user-badge`, `.user-badge-info`, `.user-badge-role`, `.user-badge-logout`.

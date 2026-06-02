@@ -1,3 +1,5 @@
+import UserBadge from '../../../../shared/components/UserBadge.jsx'
+
 const navItems = ['Inicio', 'Agentes', 'Rutas', 'Progreso', 'Ejercicios', 'Evaluacion', 'Conocimiento']
 
 export default function StudentSidebar() {
@@ -14,10 +16,7 @@ export default function StudentSidebar() {
           </a>
         ))}
       </nav>
-      <div className="sidebar-note">
-        <span>Proximo hito</span>
-        <strong>Autorizar endpoints sensibles</strong>
-      </div>
+      <UserBadge />
     </aside>
   )
 }
