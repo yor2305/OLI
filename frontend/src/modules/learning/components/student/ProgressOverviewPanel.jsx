@@ -1,33 +1,42 @@
-export default function ProgressOverviewPanel({ competences, progressItems, statusLabels }) {
-  function competenceNameFor(progress) {
-    if (progress.competence_name) return progress.competence_name
-    const competence = competences.find((item) => item.id === progress.competence_id)
-    return competence?.name ?? 'Competencia pendiente'
+import React from 'react';
+import Card from './atoms/Card';
+import CompetenceCard from './CompetenceCard';
+
+/**
+ * ProgressOverviewPanel — Grid de competencias de una ruta
+ * 
+ * Muestra todas las competencias de una ruta con sus estados y progreso
+ */
+export default function ProgressOverviewPanel({ 
+  competences = [],
+  title = 'Competencias por Ruta'
+}) {
+  if (!competences.length) {
+    return (
+      <Card variant="subtle">
+        <div className="text-center py-8">
+          <p className="text-gray-600">No hay competencias disponibles</p>
+        </div>
+      </Card>
+    );
   }
 
   return (
-    <section className="student-panel wide-panel" id="progreso">
-      <div className="panel-heading compact-heading">
-        <div>
-          <p className="panel-kicker">PNL_LEARNING_PROGRESS_SUMMARY</p>
-          <h2>Progreso por competencia</h2>
-        </div>
-        <span className="pill">{progressItems.length} registros</span>
-      </div>
-      <div className="progress-card-list">
-        {progressItems.map((progress) => (
-          <article className={`progress-soft-card status-${progress.status.toLowerCase()}`} key={progress.id}>
-            <div>
-              <strong>{competenceNameFor(progress)}</strong>
-              <span>{statusLabels[progress.status] ?? progress.status}</span>
-            </div>
-            <small aria-label={`${progress.evidence_count} evidencias registradas`}>{progress.evidence_count} evidencias</small>
-          </article>
+    <Card className="w-full">
+      <h2 className="text-xl font-bold text-gray-900 mb-6">{title}</h2>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {competences.map((comp) => (
+          <CompetenceCard
+            key={comp.id}
+            name={comp.name}
+            status={comp.status}
+            progress={comp.progress}
+            level={comp.level}
+            evidenceCount={comp.evidenceCount}
+          />
         ))}
-        {!progressItems.length ? (
-          <p className="empty-state">Selecciona o crea una ruta para visualizar progreso real.</p>
-        ) : null}
       </div>
-    </section>
-  )
+    </Card>
+  );
 }

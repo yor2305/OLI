@@ -1,0 +1,411 @@
+/* ============================================================================
+   Student Dashboard — Estilos Profesionales
+   ============================================================================ */
+
+/* ============================================================================
+   Fondo de Página — Elegante y Sofisticado
+   ============================================================================ */
+
+.student-dashboard-bg {
+  /* Fondo elegante: gradiente sutil de azul muy claro a blanco/crema */
+  background: linear-gradient(
+    135deg,
+    #f0f4f9 0%,
+    #f8f9fa 50%,
+    #ffffff 100%
+  );
+  
+  /* Patrón de ruido sutil para añadir profundidad (opcional) */
+  background-attachment: fixed;
+  position: relative;
+  min-height: 100vh;
+}
+
+.student-dashboard-bg::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgba(0, 82, 204, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.02) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+/* ============================================================================
+   Container Principal
+   ============================================================================ */
+
+.student-dashboard-container {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 0;
+  min-height: 100vh;
+}
+
+/* ============================================================================
+   Header
+   ============================================================================ */
+
+.student-dashboard-header {
+  grid-column: 1 / -1;
+  background: linear-gradient(90deg, #0052cc 0%, #003f7f 100%);
+  color: white;
+  padding: 1rem 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.student-dashboard-header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.student-dashboard-header-logo {
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.student-dashboard-header-user {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+
+.student-dashboard-header-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.student-dashboard-header-status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #10b981;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.student-dashboard-header button {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 200ms ease;
+}
+
+.student-dashboard-header button:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ============================================================================
+   Sidebar
+   ============================================================================ */
+
+.student-sidebar {
+  background: white;
+  border-right: 1px solid #e5e7eb;
+  padding: 1.5rem 0;
+  overflow-y: auto;
+  grid-row: 2 / -1;
+}
+
+.student-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.student-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1.5rem;
+  color: #6b7280;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 200ms ease;
+  border-left: 3px solid transparent;
+}
+
+.student-sidebar-item:hover {
+  background: #f3f4f6;
+  color: #0052cc;
+  border-left-color: #0052cc;
+}
+
+.student-sidebar-item.active {
+  background: #dae2ff;
+  color: #0052cc;
+  border-left-color: #0052cc;
+  font-weight: 600;
+}
+
+.student-sidebar-item span {
+  font-size: 1.25rem;
+}
+
+/* ============================================================================
+   Main Content Area
+   ============================================================================ */
+
+.student-dashboard-main {
+  padding: 2rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  grid-row: 2;
+  grid-column: 2;
+}
+
+.student-dashboard-section {
+  animation: fadeIn 300ms ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================================
+   Responsive — Tablet
+   ============================================================================ */
+
+@media (max-width: 1100px) {
+  .student-dashboard-container {
+    grid-template-columns: 200px 1fr;
+  }
+
+  .student-dashboard-main {
+    padding: 1.5rem;
+    gap: 1.5rem;
+  }
+
+  .student-sidebar {
+    padding: 1rem 0;
+  }
+
+  .student-sidebar-item {
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* ============================================================================
+   Responsive — Mobile
+   ============================================================================ */
+
+@media (max-width: 640px) {
+  .student-dashboard-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  .student-dashboard-header {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .student-dashboard-header h1 {
+    font-size: 1rem;
+  }
+
+  .student-dashboard-header-user {
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: right;
+  }
+
+  .student-sidebar {
+    grid-row: 4;
+    grid-column: 1;
+    border-right: none;
+    border-top: 1px solid #e5e7eb;
+    padding: 0.5rem 0;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .student-sidebar nav {
+    flex-direction: row;
+    gap: 0;
+    width: 100%;
+  }
+
+  .student-sidebar-item {
+    flex: 1;
+    padding: 0.75rem 0.5rem;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.7rem;
+    text-align: center;
+    border: none;
+    border-bottom: 3px solid transparent;
+  }
+
+  .student-sidebar-item:hover,
+  .student-sidebar-item.active {
+    border-bottom-color: #0052cc;
+    border-left: none;
+    background: transparent;
+  }
+
+  .student-sidebar-item span {
+    font-size: 1.5rem;
+  }
+
+  .student-dashboard-main {
+    grid-row: 3;
+    grid-column: 1;
+    padding: 1.5rem 1rem;
+    gap: 1.5rem;
+  }
+}
+
+/* ============================================================================
+   Loading State
+   ============================================================================ */
+
+.student-dashboard-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 1rem;
+}
+
+.student-dashboard-skeleton {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 0%,
+    #e0e0e0 50%,
+    #f0f0f0 100%
+  );
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ============================================================================
+   Accessibility
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .student-dashboard-section,
+  .student-sidebar-item,
+  .student-dashboard-header button {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .student-dashboard-header-status::before {
+    animation: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .student-dashboard-bg {
+    background: linear-gradient(
+      135deg,
+      #1a2744 0%,
+      #0f172a 50%,
+      #151f2d 100%
+    );
+  }
+
+  .student-dashboard-header {
+    background: linear-gradient(90deg, #003d7a 0%, #001f3f 100%);
+  }
+
+  .student-sidebar {
+    background: #1a2a3a;
+    border-right-color: #334155;
+  }
+
+  .student-sidebar-item {
+    color: #cbd5e1;
+  }
+
+  .student-sidebar-item:hover {
+    background: #2a3a4a;
+    color: #93c5fd;
+  }
+
+  .student-sidebar-item.active {
+    background: #1e3a5f;
+    color: #93c5fd;
+  }
+
+  .student-dashboard-main {
+    background: transparent;
+  }
+}
+
+/* ============================================================================
+   Print Styles
+   ============================================================================ */
+
+@media print {
+  .student-dashboard-header,
+  .student-sidebar {
+    display: none;
+  }
+
+  .student-dashboard-main {
+    padding: 0;
+  }
+}
