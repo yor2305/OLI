@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { api } from '../../../shared/api/client.js'
-import { getUsers } from '../../auth/services/authApi.js'
+import { getUsers } from '../../identity/services/identityApi.js'
 import { getAnswerEvaluation, getUserAnswers } from '../../assessment/services/assessmentApi.js'
 
 export default function EvaluateAnswersPanel() {

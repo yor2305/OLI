@@ -9,6 +9,7 @@ from app.modules.learning.domain.entities import (
     Competence,
     CompetenceLevel,
     LearningPath,
+    LearningPathCompetence,
     LearningPathStatus,
     LearningProgress,
     LearningProgressEvidence,
@@ -131,6 +132,25 @@ class SqlAlchemyLearningPathRepository(LearningPathRepository):
         ).all()
         return [self._to_entity(model) for model in models]
 
+    def find_by_id(self, path_id: UUID) -> LearningPath | None:
+        model = self._session.get(LearningPathModel, path_id)
+        return self._to_entity(model) if model else None
+
+    def list_competences_by_path(self, path_id: UUID) -> Sequence[LearningPathCompetence]:
+        models = self._session.scalars(
+            select(LearningPathCompetenceModel)
+            .where(LearningPathCompetenceModel.path_id == path_id)
+            .order_by(LearningPathCompetenceModel.sequence_order.asc())
+        ).all()
+        return [
+            LearningPathCompetence(
+                path_id=model.path_id,
+                competence_id=model.competence_id,
+                sequence_order=model.sequence_order,
+            )
+            for model in models
+        ]
+
     @staticmethod
     def _to_entity(model: LearningPathModel) -> LearningPath:
         return LearningPath(
@@ -177,6 +197,14 @@ class SqlAlchemyLearningProgressRepository(LearningProgressRepository):
             select(LearningProgressModel)
             .where(LearningProgressModel.path_id == path_id)
             .order_by(LearningProgressModel.created_at.asc())
+        ).all()
+        return [self._to_entity(model) for model in models]
+
+    def list_by_user(self, user_id: UUID) -> Sequence[LearningProgress]:
+        models = self._session.scalars(
+            select(LearningProgressModel)
+            .where(LearningProgressModel.user_id == user_id)
+            .order_by(LearningProgressModel.updated_at.desc())
         ).all()
         return [self._to_entity(model) for model in models]
 

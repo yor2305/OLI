@@ -4,6 +4,10 @@ export function getUsers() {
   return api('/identity/users?offset=0&limit=100')
 }
 
+export function getUser(userId) {
+  return api(`/identity/users/${userId}`)
+}
+
 export function createUser(payload) {
   return api('/identity/users', { method: 'POST', body: JSON.stringify(payload) })
 }

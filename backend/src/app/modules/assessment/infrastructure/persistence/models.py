@@ -27,7 +27,7 @@ class AssessmentExerciseModel(Base):
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
-    competence_id: Mapped[UUID] = mapped_column(ForeignKey("REF_LEARNING_COMPETENCE.id"))
+    competence_id: Mapped[UUID] = mapped_column(ForeignKey("REF_LEARNING_COMPETENCE.id", name="fk_lae_competence_id_ref_learning_competence"))
     title: Mapped[str] = mapped_column(String(150))
     instructions: Mapped[str] = mapped_column(Text)
     exercise_type: Mapped[str] = mapped_column(String(30))
@@ -54,8 +54,8 @@ class StudentAnswerModel(Base):
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
-    exercise_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_ASSESSMENT_EXERCISE.id"))
-    user_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_IDENTITY_USER.id"))
+    exercise_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_ASSESSMENT_EXERCISE.id", name="fk_asa_exercise_id_lin_assessment_exercise"))
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_IDENTITY_USER.id", name="fk_asa_user_id_lin_identity_user"))
     answer_text: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(30))
     submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -80,7 +80,7 @@ class EvaluationResultModel(Base):
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
-    answer_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_ASSESSMENT_STUDENT_ANSWER.id"))
+    answer_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_ASSESSMENT_STUDENT_ANSWER.id", name="fk_aer_answer_id_lin_assessment_student_answer"))
     score: Mapped[int] = mapped_column(Integer)
     level: Mapped[str] = mapped_column(String(30))
     feedback_summary: Mapped[str] = mapped_column(String(500))

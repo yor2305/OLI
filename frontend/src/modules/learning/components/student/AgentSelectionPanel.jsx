@@ -2,17 +2,17 @@ const agents = [
   {
     name: 'Agente Programacion',
     domain: 'Algoritmos, logica y Python',
-    status: 'Disponible para MVP',
+    status: 'Recomendado para iniciar',
   },
   {
     name: 'Agente Ciberseguridad',
     domain: 'OWASP, SQL Injection y seguridad web',
-    status: 'Preparado para integracion',
+    status: 'Listo para rutas futuras',
   },
   {
     name: 'Agente Cloud',
     domain: 'Docker, Kubernetes y AWS',
-    status: 'Preparado para integracion',
+    status: 'Listo para practica guiada',
   },
 ]
 
@@ -34,6 +34,10 @@ export default function AgentSelectionPanel() {
             <p>{agent.domain}</p>
           </article>
         ))}
+      </div>
+      <div className="knowledge-strip" id="conocimiento">
+        <span>Conocimiento especializado</span>
+        <p>Los agentes se apoyaran en fuentes verificadas y MCPs; por ahora la pantalla muestra el ecosistema sin simular respuestas no implementadas.</p>
       </div>
     </section>
   )

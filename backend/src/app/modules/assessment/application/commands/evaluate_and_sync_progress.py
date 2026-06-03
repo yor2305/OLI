@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from app.modules.assessment.application.dto.assessment_dto import (
     EvaluateStudentAnswerDTO,
     EvaluationResultDTO,
@@ -14,22 +16,16 @@ from app.modules.assessment.domain.repositories import (
     ExerciseRepository,
     StudentAnswerRepository,
 )
-from app.modules.learning.application.dto.learning_path_dto import (
-    UpdateLearningProgressDTO,
-)
-from app.modules.learning.application.commands.update_learning_progress import (
-    UpdateLearningProgressUseCase,
-)
-from app.modules.learning.domain.entities import LearningProgressStatus
-from app.modules.learning.domain.repositories import (
-    LearningProgressRepository,
+from app.shared.contracts.learning import (
+    LearningProgressSyncCommand,
+    LearningProgressSyncPort,
 )
 
 
-_EVALUATION_LEVEL_TO_PROGRESS_STATUS: dict[EvaluationLevel, LearningProgressStatus] = {
-    EvaluationLevel.NEEDS_REINFORCEMENT: LearningProgressStatus.IN_REINFORCEMENT,
-    EvaluationLevel.IN_PROGRESS: LearningProgressStatus.IN_PROGRESS,
-    EvaluationLevel.MASTERED: LearningProgressStatus.MASTERED,
+_EVALUATION_LEVEL_TO_PROGRESS_STATUS: dict[EvaluationLevel, str] = {
+    EvaluationLevel.NEEDS_REINFORCEMENT: "IN_REINFORCEMENT",
+    EvaluationLevel.IN_PROGRESS: "IN_PROGRESS",
+    EvaluationLevel.MASTERED: "MASTERED",
 }
 
 
@@ -39,14 +35,12 @@ class EvaluateAndSyncProgressUseCase:
         answer_repository: StudentAnswerRepository,
         result_repository: EvaluationResultRepository,
         exercise_repository: ExerciseRepository,
-        progress_repository: LearningProgressRepository,
-        update_progress_use_case: UpdateLearningProgressUseCase,
+        progress_sync: LearningProgressSyncPort,
     ) -> None:
         self._answer_repository = answer_repository
         self._result_repository = result_repository
         self._exercise_repository = exercise_repository
-        self._progress_repository = progress_repository
-        self._update_progress_use_case = update_progress_use_case
+        self._progress_sync = progress_sync
 
     def execute(self, dto: EvaluateStudentAnswerDTO) -> EvaluationResultDTO:
         answer = self._answer_repository.find_by_id(dto.answer_id)
@@ -79,8 +73,8 @@ class EvaluateAndSyncProgressUseCase:
 
     def _try_sync_progress(
         self,
-        user_id: object,
-        exercise_id: object,
+        user_id: UUID,
+        exercise_id: UUID,
         dto: EvaluateStudentAnswerDTO,
     ) -> None:
         exercise = self._exercise_repository.find_by_id(exercise_id)
@@ -91,19 +85,14 @@ class EvaluateAndSyncProgressUseCase:
         if new_status is None:
             return
 
-        progress = self._progress_repository.find_by_user_and_competence(
-            user_id, exercise.competence_id
-        )
-        if progress is None:
-            return
-
-        update_dto = UpdateLearningProgressDTO(
-            progress_id=progress.id,
+        command = LearningProgressSyncCommand(
+            user_id=user_id,
+            competence_id=exercise.competence_id,
             status=new_status,
             evidence_type="ASSESSMENT",
             evidence_summary=dto.feedback_summary,
         )
         try:
-            self._update_progress_use_case.execute(update_dto)
+            self._progress_sync.sync_from_assessment(command)
         except ValueError:
             pass

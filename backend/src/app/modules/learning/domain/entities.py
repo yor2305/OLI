@@ -25,6 +25,28 @@ class LearningProgressStatus(StrEnum):
     MASTERED = "MASTERED"
 
 
+class LearningDiagnosticLevel(StrEnum):
+    NO_ROUTE = "NO_ROUTE"
+    READY_TO_START = "READY_TO_START"
+    ACTIVE = "ACTIVE"
+    NEEDS_REINFORCEMENT = "NEEDS_REINFORCEMENT"
+    MASTERING = "MASTERING"
+
+
+class LearningRecommendationAction(StrEnum):
+    CREATE_ROUTE = "CREATE_ROUTE"
+    START_PRACTICE = "START_PRACTICE"
+    CONTINUE_PRACTICE = "CONTINUE_PRACTICE"
+    REINFORCE = "REINFORCE"
+    ADVANCED_ASSESSMENT = "ADVANCED_ASSESSMENT"
+
+
+class LearningRecommendationPriority(StrEnum):
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LOW = "LOW"
+
+
 ALLOWED_PROGRESS_TRANSITIONS: dict[LearningProgressStatus, set[LearningProgressStatus]] = {
     LearningProgressStatus.NOT_STARTED: {LearningProgressStatus.IN_PROGRESS},
     LearningProgressStatus.IN_PROGRESS: {

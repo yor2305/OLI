@@ -15,17 +15,32 @@ from app.modules.learning.application.dto.competence_dto import (
 )
 from app.modules.learning.application.dto.learning_path_dto import (
     CreateLearningPathDTO,
+    LearningPathDetailsDTO,
     LearningPathDTO,
     LearningProgressDTO,
     UpdateLearningProgressDTO,
 )
+from app.modules.learning.application.dto.diagnostic_dto import LearningDiagnosticSummaryDTO
+from app.modules.learning.application.dto.recommendation_dto import (
+    LearningNextStepRecommendationDTO,
+)
 from app.modules.learning.application.errors import (
     CompetenceCodeAlreadyExistsError,
     CompetenceNotFoundError,
+    LearningPathNotFoundError,
     LearningProgressNotFoundError,
     LearningProgressTransitionNotAllowedError,
 )
 from app.modules.learning.application.queries.list_competences import ListCompetencesUseCase
+from app.modules.learning.application.queries.get_learning_diagnostic_summary import (
+    GetLearningDiagnosticSummaryUseCase,
+)
+from app.modules.learning.application.queries.get_learning_next_step_recommendation import (
+    GetLearningNextStepRecommendationUseCase,
+)
+from app.modules.learning.application.queries.get_learning_path_details import (
+    GetLearningPathDetailsUseCase,
+)
 from app.modules.learning.application.queries.list_learning_paths import (
     ListLearningPathsByUserUseCase,
 )
@@ -42,6 +57,9 @@ from app.modules.learning.presentation.schemas import (
     CreateCompetenceRequest,
     CreateLearningPathRequest,
     LearningPathResponse,
+    LearningDiagnosticSummaryResponse,
+    LearningPathDetailsResponse,
+    LearningNextStepRecommendationResponse,
     LearningProgressResponse,
     ListCompetencesQuery,
     UpdateLearningProgressRequest,
@@ -84,6 +102,35 @@ def get_list_learning_progress_by_path_use_case(
     session: Session = Depends(get_db_session),
 ) -> ListLearningProgressByPathUseCase:
     return ListLearningProgressByPathUseCase(SqlAlchemyLearningProgressRepository(session))
+
+
+def get_learning_diagnostic_summary_use_case(
+    session: Session = Depends(get_db_session),
+) -> GetLearningDiagnosticSummaryUseCase:
+    return GetLearningDiagnosticSummaryUseCase(
+        SqlAlchemyLearningPathRepository(session),
+        SqlAlchemyLearningProgressRepository(session),
+    )
+
+
+def get_learning_next_step_recommendation_use_case(
+    session: Session = Depends(get_db_session),
+) -> GetLearningNextStepRecommendationUseCase:
+    return GetLearningNextStepRecommendationUseCase(
+        SqlAlchemyLearningPathRepository(session),
+        SqlAlchemyLearningProgressRepository(session),
+        SqlAlchemyCompetenceRepository(session),
+    )
+
+
+def get_learning_path_details_use_case(
+    session: Session = Depends(get_db_session),
+) -> GetLearningPathDetailsUseCase:
+    return GetLearningPathDetailsUseCase(
+        SqlAlchemyLearningPathRepository(session),
+        SqlAlchemyLearningProgressRepository(session),
+        SqlAlchemyCompetenceRepository(session),
+    )
 
 
 def get_update_learning_progress_use_case(
@@ -167,6 +214,34 @@ def list_learning_paths_by_user(
     return use_case.execute(user_id)
 
 
+@router.get(
+    "/users/{user_id}/diagnostic-summary",
+    response_model=LearningDiagnosticSummaryResponse,
+)
+def get_learning_diagnostic_summary(
+    user_id: UUID,
+    use_case: GetLearningDiagnosticSummaryUseCase = Depends(get_learning_diagnostic_summary_use_case),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> LearningDiagnosticSummaryDTO:
+    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver este diagnostico")
+    return use_case.execute(user_id)
+
+
+@router.get(
+    "/users/{user_id}/next-step-recommendation",
+    response_model=LearningNextStepRecommendationResponse,
+)
+def get_learning_next_step_recommendation(
+    user_id: UUID,
+    use_case: GetLearningNextStepRecommendationUseCase = Depends(get_learning_next_step_recommendation_use_case),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> LearningNextStepRecommendationDTO:
+    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver esta recomendacion")
+    return use_case.execute(user_id)
+
+
 @router.get("/paths/{path_id}/progress", response_model=list[LearningProgressResponse])
 def list_learning_progress_by_path(
     path_id: UUID,
@@ -174,6 +249,21 @@ def list_learning_progress_by_path(
     _: AuthenticatedUser = Depends(get_current_user),
 ) -> Sequence[LearningProgressDTO]:
     return use_case.execute(path_id)
+
+
+@router.get("/paths/{path_id}/details", response_model=LearningPathDetailsResponse)
+def get_learning_path_details(
+    path_id: UUID,
+    use_case: GetLearningPathDetailsUseCase = Depends(get_learning_path_details_use_case),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> LearningPathDetailsDTO:
+    try:
+        details = use_case.execute(path_id)
+    except LearningPathNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != details.user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver este detalle de ruta")
+    return details
 
 
 @router.patch("/progress/{progress_id}", response_model=LearningProgressResponse)

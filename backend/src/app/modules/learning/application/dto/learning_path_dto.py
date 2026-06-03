@@ -72,3 +72,29 @@ class LearningProgressDTO:
             created_at=progress.created_at,
             updated_at=progress.updated_at,
         )
+
+
+@dataclass(frozen=True)
+class LearningPathCompetenceProgressDTO:
+    sequence_order: int
+    competence_id: UUID
+    competence_code: str
+    competence_name: str
+    competence_description: str
+    competence_domain: str
+    competence_level: str
+    progress_id: UUID | None
+    progress_status: LearningProgressStatus | None
+    evidence_count: int
+
+
+@dataclass(frozen=True)
+class LearningPathDetailsDTO:
+    id: UUID
+    user_id: UUID
+    title: str
+    objective: str
+    status: LearningPathStatus
+    created_at: datetime
+    updated_at: datetime
+    competences: list[LearningPathCompetenceProgressDTO]

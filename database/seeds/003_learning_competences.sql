@@ -1,0 +1,7 @@
+-- Snapshot documental. Fuente ejecutable: backend/src/app/core/seed.py
+-- Competencias base actuales:
+-- VAR_INTRO
+-- COND_BASIC
+-- LOOPS_BASIC
+-- SQLI_BASIC
+-- DOCKER_INTRO

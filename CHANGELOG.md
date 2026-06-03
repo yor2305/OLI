@@ -86,3 +86,148 @@ Todos los cambios relevantes de OLI se registraran en este archivo.
 * `frontend/src/modules/learning/components/student/StudentSidebar.jsx`: integrado `UserBadge` al final del sidebar.
 * `frontend/src/modules/admin/pages/AdminDashboard.jsx`: reemplazado logout inline por `UserBadge`; simplificados imports.
 * `frontend/src/styles/index.css`: añadidas clases `.user-badge`, `.user-badge-info`, `.user-badge-role`, `.user-badge-logout`.
+
+## 2026-06-02 (v3)
+
+### Added
+
+* ADR-008 a ADR-013 para TailwindCSS v4, contratos compartidos, Repository Protocol, routing frontend, errores compartidos y consolidacion de servicios API.
+* `backend/src/app/shared/errors.py`: jerarquia comun de errores de aplicacion.
+* `backend/src/app/shared/contracts/learning.py`: contrato compartido para sincronizar progreso desde Assessment sin acoplamiento directo.
+* `backend/src/app/modules/learning/application/services/progress_sync.py`: adaptador de Learning para sincronizacion de progreso.
+* `frontend/src/routes/AppRouter.jsx`: rutas `/login`, `/student`, `/admin` con guardas de autenticacion y rol.
+* `backend/tests/__init__.py`: paquete de tests importable en entornos Python recientes.
+* Documentacion de seeds y snapshots documentales para usuarios y competencias.
+
+### Changed
+
+* Assessment usa `typing.Protocol` en repositorios de dominio, alineado con Identity y Learning.
+* Assessment depende de `LearningProgressSyncPort` en lugar de importar casos de uso/repositorios internos de Learning.
+* `AuthContext` carga `role_code` resolviendo el rol del usuario desde el catalogo real.
+* Frontend centraliza operaciones de Identity en `identityApi.js`; `authApi.js` queda como re-export temporal.
+* Vite integra `@tailwindcss/vite` y `index.css` importa TailwindCSS v4.
+
+### Verified
+
+* Backend: `pytest` -> 55 passed.
+* Frontend: `npm run build` -> build exitoso.
+
+## 2026-06-02 (v4)
+
+### Added
+
+* Hook `useStudentDashboardData` para centralizar carga de datos reales del dashboard estudiante.
+* Componentes `NextStepPanel` y `DiagnosticPanel` para guiar el flujo pedagogico con menor carga cognitiva.
+
+### Changed
+
+* `PNL_DASHBOARD_STUDENT` redisenado como experiencia educativa guiada: proximo paso, estado de aprendizaje, metricas, ruta activa, agentes, progreso, recomendaciones y evaluacion.
+* `StudentHero`, `StudentSidebar`, `ProgressOverviewPanel`, `FeedbackPanel` y `AssessmentPanel` ajustados para navegacion clara, feedback visual y accesibilidad basica.
+* Estilos globales actualizados con paleta clara elegante: azul profundo, slate, lavanda suave, menta y cyan controlado.
+
+### Verified
+
+* Frontend: `npm run build` -> build exitoso.
+
+### Notes
+
+* Stitch MCP fue invocado para generar referencia visual, pero respondio 401 por falta de token OAuth2 valido en el proceso actual. La implementacion se realizo usando el prompt oficial documentado en `docs/design/OLI_WEB_DESIGN_AUDIT_AND_STITCH_PROMPT.md` como especificacion de diseno.
+
+## 2026-06-02 (v5)
+
+### Fixed
+
+* `.opencode/scripts/stitch-proxy.ps1`: ahora elimina cualquier `STITCH_API_KEY` heredada antes de exportar `STITCH_ACCESS_TOKEN`, evitando que el SDK de Stitch prefiera API key sobre OAuth.
+
+### Added
+
+* `.opencode/scripts/stitch-doctor.ps1`: diagnostico reproducible de Stitch MCP con OAuth.
+* `docs/operations/STITCH_MCP_OPENCODE.md`: guia operativa para validar Stitch MCP en OpenCode.
+* `opencode.jsonc`: timeout de Stitch MCP ampliado a 180000 ms.
+
+### Verified
+
+* `stitch-doctor.ps1` reporto `Stitch API: Healthy (200)`, `All checks passed!` y salida controlada `exit_code=0`.
+* El CLI de Stitch pudo listar herramientas MCP usando OAuth y sin API key.
+
+## 2026-06-02 (v6)
+
+### Added
+
+* Proyecto Stitch `OLI Web App UX Redesign` con referencias desktop y mobile para `PNL_DASHBOARD_STUDENT` usando el sistema visual `Adaptive Engineering Intelligence`.
+* Bloque `auth-helper` en login para explicar el flujo OLI: diagnostico, ruta, practica y progreso.
+* Bloque `knowledge-strip` en el panel de agentes para representar conocimiento especializado sin simular capacidades no implementadas.
+
+### Changed
+
+* `PNL_DASHBOARD_STUDENT`: navegación ajustada a Inicio, Agentes, Rutas, Progreso, Ejercicios, Evaluacion y Conocimiento; copy del hero simplificado; feedback separado del ancla de evaluación para evitar `id` duplicado.
+* `frontend/src/styles/index.css`: aplicada traducción visual de Stitch con paleta clara, azul profundo, slate, cyan controlado, menta suave, tarjetas por capas, foco accesible, navegación mobile fija y estilos light para login/admin.
+* `AdminDashboard`: reemplazado layout inline del header por clase reutilizable `admin-hero-layout`.
+* `UserBadge`: boton de salida tipado como `type="button"`.
+
+### Verified
+
+* Frontend: `npm run build` -> build exitoso.
+
+## 2026-06-02 (v7)
+
+### Added
+
+* `docs/architecture/OLI_BACKEND_MVP_EXECUTION_PLAN.md`: plan profesional de ejecucion backend MVP por fases y vertical slices.
+* `GET /api/v1/learning/users/{user_id}/diagnostic-summary`: endpoint protegido para diagnostico resumido de aprendizaje por estudiante.
+* `GetLearningDiagnosticSummaryUseCase`: caso de uso que deriva estado diagnostico desde rutas, progreso y evidencias existentes.
+* `LearningDiagnosticSummaryDTO` y `LearningDiagnosticSummaryResponse`.
+* `LearningDiagnosticLevel`: niveles `NO_ROUTE`, `READY_TO_START`, `ACTIVE`, `NEEDS_REINFORCEMENT` y `MASTERING`.
+
+### Changed
+
+* `LearningProgressRepository`: agregado `list_by_user` para consultar progreso por estudiante sin mezclar logica en routers.
+* Autorizacion de Learning reforzada: el diagnostico solo puede verlo el estudiante dueño o roles `ADMIN`/`TEACHER`.
+
+### Verified
+
+* Backend: `pytest` -> 60 passed.
+
+## 2026-06-02 (v8)
+
+### Added
+
+* `GET /api/v1/learning/users/{user_id}/next-step-recommendation`: endpoint protegido para recomendacion accionable de siguiente paso.
+* `GetLearningNextStepRecommendationUseCase`: caso de uso de lectura que deriva la recomendacion desde rutas, progreso y competencias existentes.
+* `LearningNextStepRecommendationDTO` y `LearningNextStepRecommendationResponse`.
+* Enums de dominio `LearningRecommendationAction` y `LearningRecommendationPriority`.
+* `ADR-014`: decision de derivar la recomendacion desde progreso Learning existente sin tabla nueva ni motor prematuro.
+* Pruebas unitarias y API para recomendacion de siguiente paso.
+
+### Changed
+
+* `PNL_DASHBOARD_STUDENT` ahora consume diagnostico y recomendacion reales desde backend.
+* `useStudentDashboardData` elimina la carga inicial de `GET /identity/users` para estudiantes y usa el usuario autenticado desde `AuthContext`.
+* `DiagnosticPanel` muestra `LearningDiagnosticSummary` oficial.
+* `NextStepPanel` muestra recomendacion oficial, prioridad y razonamiento.
+
+### Verified
+
+* Backend: `pytest` -> 65 passed.
+* Frontend: `npm run build` -> build exitoso.
+
+## 2026-06-02 (v9)
+
+### Added
+
+* `GET /api/v1/learning/paths/{path_id}/details`: endpoint protegido para detalle de ruta con competencias ordenadas y progreso asociado.
+* `GetLearningPathDetailsUseCase`: read model de aplicacion para componer ruta, competencias y progreso dentro del bounded context Learning.
+* `LearningPathDetailsDTO`, `LearningPathCompetenceProgressDTO` y schemas de respuesta asociados.
+* `ADR-015`: decision de exponer detalle de ruta como read model sin nueva tabla materializada.
+* Pruebas unitarias y API para detalle de ruta, orden de competencias y autorizacion.
+
+### Changed
+
+* `LearningPathRepository`: agregado `find_by_id` y `list_competences_by_path`.
+* `PNL_DASHBOARD_STUDENT`: ahora usa detalle de ruta para progreso ordenado en lugar de derivar nombres desde catalogo global.
+* `ProgressOverviewPanel`: usa `competence_name` del detalle oficial cuando esta disponible.
+
+### Verified
+
+* Backend: `pytest` -> 69 passed.
+* Frontend: `npm run build` -> build exitoso.

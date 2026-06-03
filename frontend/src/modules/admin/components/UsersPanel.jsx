@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { getUsers, updateUserStatus } from '../../auth/services/authApi.js'
+import { getUsers, updateUserStatus } from '../../identity/services/identityApi.js'
 
 const userStatuses = ['ACTIVE', 'INACTIVE', 'BLOCKED']
 

@@ -1,3 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-oli-primary: #2563eb;
+  --color-oli-primary-dark: #1e3a8a;
+  --color-oli-accent: #14b8a6;
+  --color-oli-surface: #ffffff;
+  --color-oli-muted: #64748b;
+  --font-sans: Inter, system-ui, sans-serif;
+}
+
 :root {
   color-scheme: light;
   font-family: Inter, system-ui, sans-serif;
@@ -1164,4 +1175,898 @@ th {
 .user-badge-logout:hover {
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
+}
+
+/* OLI learning experience refresh */
+:root {
+  --oli-ink: #142033;
+  --oli-slate: #526174;
+  --oli-line: rgba(73, 94, 124, 0.12);
+  --oli-card: rgba(255, 255, 255, 0.88);
+  --oli-blue: #2457d6;
+  --oli-mint: #2fb8a3;
+  --oli-cyan: #3bbfe5;
+  --oli-lavender: #a9a8d8;
+}
+
+body {
+  background:
+    radial-gradient(circle at 8% 8%, rgba(59, 191, 229, 0.16), transparent 30%),
+    radial-gradient(circle at 86% 10%, rgba(169, 168, 216, 0.2), transparent 32%),
+    linear-gradient(180deg, #f8fbff 0%, #eef5f4 52%, #f8fafc 100%);
+}
+
+.student-app-shell {
+  grid-template-columns: 292px minmax(0, 1fr);
+  gap: 28px;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+
+.student-sidebar,
+.student-hero,
+.metric-card,
+.student-panel,
+.next-step-card {
+  border: 1px solid var(--oli-line);
+  background: var(--oli-card);
+  box-shadow: 0 24px 70px rgba(38, 56, 84, 0.10);
+  backdrop-filter: blur(18px);
+}
+
+.student-sidebar {
+  border-radius: 34px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(241, 248, 248, 0.88)),
+    radial-gradient(circle at top left, rgba(47, 184, 163, 0.14), transparent 38%);
+}
+
+.brand-mark span {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2fb8a3 100%);
+  box-shadow: 0 16px 32px rgba(36, 87, 214, 0.24);
+}
+
+.brand-mark strong {
+  color: var(--oli-ink);
+}
+
+.student-nav a {
+  color: var(--oli-slate);
+  font-weight: 650;
+}
+
+.student-nav a.active,
+.student-nav a:hover,
+.student-nav a:focus-visible {
+  outline: none;
+  background: linear-gradient(135deg, rgba(36, 87, 214, 0.1), rgba(47, 184, 163, 0.12));
+  color: #164e63;
+}
+
+.student-hero {
+  align-items: stretch;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(237, 247, 248, 0.92)),
+    radial-gradient(circle at 88% 20%, rgba(47, 184, 163, 0.18), transparent 36%);
+}
+
+.student-hero h1 {
+  max-width: 900px;
+  color: var(--oli-ink);
+  font-size: clamp(2.4rem, 5vw, 4.9rem);
+}
+
+.lead {
+  color: var(--oli-slate);
+  font-size: clamp(1rem, 1.3vw, 1.16rem);
+  line-height: 1.75;
+}
+
+.hero-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(82, 97, 116, 0.08);
+  color: #475569;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.status-dot::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #94a3b8;
+  content: '';
+}
+
+.status-dot.ok::before,
+.status-dot.learning::before {
+  background: var(--oli-mint);
+}
+
+.student-context-card {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.student-context-card select,
+.soft-field select,
+.assessment-answer-form textarea {
+  border-color: rgba(36, 87, 214, 0.14);
+  box-shadow: 0 10px 24px rgba(38, 56, 84, 0.04);
+}
+
+.student-context-card select:focus,
+.soft-field select:focus,
+.assessment-answer-form textarea:focus {
+  outline: 3px solid rgba(47, 184, 163, 0.18);
+  border-color: rgba(47, 184, 163, 0.48);
+}
+
+.next-step-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 22px;
+  align-items: center;
+  padding: 24px;
+  border-radius: 30px;
+  background:
+    linear-gradient(135deg, rgba(30, 58, 138, 0.94), rgba(17, 94, 89, 0.9)),
+    radial-gradient(circle at top right, rgba(59, 191, 229, 0.3), transparent 38%);
+  color: #f8fbff;
+}
+
+.next-step-card .panel-kicker,
+.next-step-card p {
+  color: rgba(248, 251, 255, 0.78);
+}
+
+.next-step-card h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  letter-spacing: -0.035em;
+}
+
+.next-step-progress {
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.next-step-progress span {
+  font-size: 2.2rem;
+  font-weight: 850;
+}
+
+.next-step-progress small {
+  color: rgba(248, 251, 255, 0.72);
+}
+
+.metric-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-card::after {
+  position: absolute;
+  right: -20px;
+  bottom: -24px;
+  width: 86px;
+  height: 86px;
+  border-radius: 999px;
+  background: rgba(47, 184, 163, 0.1);
+  content: '';
+}
+
+.student-grid {
+  align-items: start;
+}
+
+.student-panel {
+  border-radius: 28px;
+}
+
+.diagnostic-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(244, 241, 252, 0.88)),
+    radial-gradient(circle at top right, rgba(169, 168, 216, 0.16), transparent 38%);
+}
+
+.diagnostic-badge {
+  display: inline-flex;
+  width: fit-content;
+  margin: 4px 0 14px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(36, 87, 214, 0.1);
+  color: #1e3a8a;
+  font-weight: 800;
+}
+
+.agent-card,
+.recommendation-list article,
+.active-path-card,
+.progress-soft-card,
+.assessment-exercise-item,
+.assessment-answer-card {
+  border-color: rgba(73, 94, 124, 0.12);
+  background: rgba(255, 255, 255, 0.74);
+}
+
+.agent-card:hover,
+.recommendation-list article:hover,
+.assessment-exercise-item:hover,
+.assessment-exercise-item:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(47, 184, 163, 0.34);
+  box-shadow: 0 18px 42px rgba(38, 56, 84, 0.1);
+}
+
+.progress-soft-card {
+  border-left: 5px solid rgba(148, 163, 184, 0.7);
+}
+
+.progress-soft-card.status-in_progress {
+  border-left-color: var(--oli-blue);
+}
+
+.progress-soft-card.status-in_reinforcement {
+  border-left-color: #f59e0b;
+}
+
+.progress-soft-card.status-mastered {
+  border-left-color: var(--oli-mint);
+}
+
+.feedback-panel strong {
+  color: #164e63;
+}
+
+.assessment-layout {
+  gap: 22px;
+}
+
+.assessment-exercise-item {
+  color: var(--oli-ink);
+}
+
+.assessment-exercise-item.selected {
+  border-color: rgba(36, 87, 214, 0.42);
+  background: linear-gradient(135deg, rgba(36, 87, 214, 0.1), rgba(47, 184, 163, 0.09));
+}
+
+.assessment-answer-form button,
+.auth-form button {
+  background: linear-gradient(135deg, var(--oli-blue), #128b82);
+  box-shadow: 0 16px 30px rgba(36, 87, 214, 0.18);
+}
+
+.assessment-answer-form button:focus-visible,
+.auth-form button:focus-visible,
+.user-badge-logout:focus-visible {
+  outline: 3px solid rgba(47, 184, 163, 0.28);
+  outline-offset: 2px;
+}
+
+.user-badge {
+  margin-top: auto;
+  border-top: 1px solid var(--oli-line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.user-badge-name {
+  color: var(--oli-ink);
+}
+
+.user-badge-role {
+  color: var(--oli-slate);
+}
+
+.user-badge-logout {
+  border-color: rgba(36, 87, 214, 0.16);
+  color: #1e3a8a;
+}
+
+.user-badge-logout:hover {
+  background: rgba(36, 87, 214, 0.08);
+  color: #1e3a8a;
+}
+
+@media (max-width: 980px) {
+  .student-app-shell {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .student-sidebar {
+    position: static;
+    height: auto;
+  }
+
+  .student-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .student-hero,
+  .next-step-card {
+    grid-template-columns: 1fr;
+  }
+
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .student-nav,
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .student-hero h1 {
+    font-size: 2.35rem;
+  }
+
+  .next-step-progress {
+    min-height: 104px;
+  }
+}
+
+/* Stitch translation: Adaptive Engineering Intelligence */
+:root {
+  --aei-bg: #f7f9fb;
+  --aei-surface: #ffffff;
+  --aei-surface-soft: #f1f5f9;
+  --aei-ink: #111c2d;
+  --aei-muted: #57657a;
+  --aei-line: #dfe6ef;
+  --aei-blue: #1e293b;
+  --aei-blue-soft: #d8e3fb;
+  --aei-cyan: #06b6d4;
+  --aei-mint: #d1fae5;
+  --aei-mint-strong: #128b82;
+  --aei-lavender: #eef0ff;
+  --aei-shadow: 0 18px 48px rgba(30, 41, 59, 0.08);
+}
+
+body {
+  background:
+    radial-gradient(circle at 7% 4%, rgba(6, 182, 212, 0.13), transparent 28%),
+    radial-gradient(circle at 92% 7%, rgba(216, 227, 251, 0.85), transparent 30%),
+    linear-gradient(180deg, var(--aei-bg) 0%, #eef5f4 55%, #f8fafc 100%);
+  color: var(--aei-ink);
+}
+
+button,
+select,
+input,
+textarea,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(6, 182, 212, 0.24);
+  outline-offset: 3px;
+}
+
+.student-app-shell {
+  grid-template-columns: 288px minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1500px;
+  padding: 22px;
+}
+
+.student-sidebar,
+.student-hero,
+.next-step-card,
+.metric-card,
+.student-panel,
+.auth-card,
+.hero-card,
+.panel-card {
+  border-color: var(--aei-line);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--aei-shadow);
+}
+
+.student-sidebar {
+  padding: 20px;
+  border-radius: 28px;
+}
+
+.brand-mark span {
+  background: linear-gradient(135deg, var(--aei-blue), var(--aei-mint-strong));
+}
+
+.brand-mark strong,
+.student-hero h1,
+.student-main .panel-heading h2,
+.metric-card strong,
+.active-path-card h3,
+.agent-card h3,
+.assessment-detail h3,
+.auth-card h1,
+.hero-card h1,
+.panel-heading h2 {
+  color: var(--aei-ink);
+}
+
+.student-nav {
+  gap: 7px;
+}
+
+.student-nav a {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  border: 1px solid transparent;
+  color: var(--aei-muted);
+}
+
+.student-nav a.active,
+.student-nav a:hover,
+.student-nav a:focus-visible {
+  border-color: rgba(6, 182, 212, 0.18);
+  background: linear-gradient(135deg, rgba(216, 227, 251, 0.72), rgba(209, 250, 229, 0.54));
+  color: #0f3f46;
+}
+
+.student-hero {
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.55fr);
+  padding: clamp(24px, 4vw, 42px);
+  border-radius: 30px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(248, 250, 252, 0.94)),
+    radial-gradient(circle at 88% 16%, rgba(6, 182, 212, 0.16), transparent 34%);
+}
+
+.student-hero h1 {
+  max-width: 760px;
+  font-size: clamp(2.15rem, 4.6vw, 4.2rem);
+  line-height: 1.03;
+}
+
+.lead,
+.student-main .lead,
+.agent-card p,
+.active-path-card p,
+.recommendation-list p,
+.feedback-panel p,
+.panel-copy,
+.empty-state {
+  color: var(--aei-muted);
+}
+
+.student-context-card,
+.active-path-card,
+.agent-card,
+.recommendation-list article,
+.progress-soft-card,
+.assessment-exercise-item,
+.assessment-answer-card,
+.learning-item,
+.admin-eval-item,
+.admin-eval-quote {
+  border-color: var(--aei-line);
+  background: var(--aei-surface-soft);
+}
+
+.student-context-card select,
+.soft-field select,
+.assessment-answer-form textarea,
+.auth-form input,
+.form-stack input,
+.form-stack select,
+.form-stack textarea,
+.inline-select,
+.wide-select,
+.admin-eval-form input,
+.admin-eval-form select,
+.admin-eval-form textarea {
+  border: 1px solid var(--aei-line);
+  background: var(--aei-surface);
+  color: var(--aei-ink);
+  box-shadow: 0 8px 22px rgba(30, 41, 59, 0.035);
+}
+
+.student-context-card select:focus,
+.soft-field select:focus,
+.assessment-answer-form textarea:focus,
+.auth-form input:focus,
+.form-stack input:focus,
+.form-stack select:focus,
+.form-stack textarea:focus,
+.inline-select:focus,
+.wide-select:focus,
+.admin-eval-form input:focus,
+.admin-eval-form select:focus,
+.admin-eval-form textarea:focus {
+  outline: 3px solid rgba(6, 182, 212, 0.18);
+  border-color: rgba(6, 182, 212, 0.45);
+}
+
+.next-step-card {
+  border: 0;
+  background:
+    linear-gradient(135deg, #1e293b 0%, #0f766e 100%),
+    radial-gradient(circle at 96% 0%, rgba(6, 182, 212, 0.38), transparent 36%);
+}
+
+.next-step-progress {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.metric-grid {
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+}
+
+.metric-card,
+.student-panel,
+.panel-card {
+  border-radius: 24px;
+}
+
+.metric-card strong {
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+}
+
+.student-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr);
+}
+
+.wide-panel {
+  grid-column: 1 / -1;
+}
+
+.agent-card,
+.recommendation-list article,
+.active-path-card,
+.progress-soft-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.knowledge-strip {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid rgba(6, 182, 212, 0.2);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(216, 227, 251, 0.54), rgba(209, 250, 229, 0.48));
+}
+
+.knowledge-strip span {
+  display: block;
+  margin-bottom: 6px;
+  color: #0f766e;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.knowledge-strip p {
+  margin: 0;
+  color: var(--aei-muted);
+  line-height: 1.6;
+}
+
+.progress-soft-card {
+  border-left-width: 5px;
+}
+
+.progress-soft-card.status-not_started {
+  border-left-color: #94a3b8;
+}
+
+.progress-soft-card.status-in_progress {
+  border-left-color: var(--aei-cyan);
+}
+
+.progress-soft-card.status-in_reinforcement {
+  border-left-color: #f59e0b;
+}
+
+.progress-soft-card.status-mastered {
+  border-left-color: var(--aei-mint-strong);
+}
+
+.feedback-panel,
+.diagnostic-panel {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(238, 240, 255, 0.58));
+}
+
+.assessment-answer-form button,
+.auth-form button,
+.form-stack button,
+.admin-eval-form button {
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--aei-blue), #0f766e);
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 14px 28px rgba(30, 41, 59, 0.14);
+}
+
+.assessment-answer-form button:hover:not(:disabled),
+.auth-form button:hover:not(:disabled),
+.form-stack button:hover:not(:disabled),
+.admin-eval-form button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 18px 32px rgba(30, 41, 59, 0.18);
+}
+
+.auth-shell {
+  grid-template-columns: minmax(0, 460px) minmax(260px, 520px);
+  gap: clamp(22px, 5vw, 64px);
+  place-content: center;
+}
+
+.auth-shell::after {
+  display: grid;
+  align-content: center;
+  min-height: 420px;
+  padding: 34px;
+  border: 1px solid var(--aei-line);
+  border-radius: 34px;
+  background:
+    linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 118, 110, 0.9)),
+    radial-gradient(circle at top right, rgba(6, 182, 212, 0.28), transparent 36%);
+  color: #ffffff;
+  box-shadow: var(--aei-shadow);
+  content: 'Diagnostica antes de aprender. Practica antes de avanzar. Evalua con evidencia real.';
+  font-size: clamp(1.7rem, 3vw, 3rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.auth-helper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 24px;
+}
+
+.auth-helper span {
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: var(--aei-surface-soft);
+  color: var(--aei-muted);
+  font-size: 0.76rem;
+  font-weight: 750;
+  text-align: center;
+}
+
+.admin-shell {
+  width: min(1280px, calc(100% - 32px));
+  padding: 22px 0 34px;
+}
+
+.admin-hero-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.hero-card {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.92)),
+    radial-gradient(circle at top right, rgba(216, 227, 251, 0.82), transparent 34%);
+}
+
+.hero-card .lead,
+.status-strip,
+.panel-copy,
+.field-row,
+.form-stack label,
+.learning-item p,
+.learning-item span,
+.admin-eval-item span,
+.admin-eval-quote,
+td {
+  color: var(--aei-muted);
+}
+
+.status-strip {
+  border-top-color: var(--aei-line);
+}
+
+.status-strip strong,
+th,
+.panel-kicker,
+.eyebrow {
+  color: #0f766e;
+}
+
+.pill,
+.student-main .pill {
+  background: var(--aei-blue-soft);
+  color: #1e3a8a;
+}
+
+.learning-item,
+.admin-eval-item {
+  color: var(--aei-ink);
+}
+
+.learning-item.selected,
+.admin-eval-item.selected {
+  border-color: rgba(6, 182, 212, 0.45);
+  background: linear-gradient(135deg, rgba(216, 227, 251, 0.64), rgba(209, 250, 229, 0.45));
+}
+
+th,
+td {
+  border-bottom-color: var(--aei-line);
+}
+
+.alert.error {
+  background: #ffdad6;
+  border-color: rgba(186, 26, 26, 0.18);
+  color: #93000a;
+}
+
+.alert.success {
+  background: var(--aei-mint);
+  border-color: rgba(18, 139, 130, 0.18);
+  color: #0f4f47;
+}
+
+@media (max-width: 1100px) {
+  .auth-shell {
+    grid-template-columns: minmax(0, 520px);
+  }
+
+  .auth-shell::after {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .student-app-shell {
+    grid-template-columns: 1fr;
+    padding-bottom: 92px;
+  }
+
+  .student-sidebar {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    height: auto;
+  }
+
+  .student-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+  }
+
+  .student-hero,
+  .next-step-card,
+  .student-grid,
+  .assessment-layout,
+  .admin-eval-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-span-2 {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .student-app-shell {
+    gap: 16px;
+    padding: 14px 14px 86px;
+  }
+
+  .student-sidebar {
+    padding: 14px;
+    border-radius: 22px;
+  }
+
+  .brand-mark {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+
+  .brand-mark span {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    font-size: 0.86rem;
+  }
+
+  .student-nav {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    z-index: 20;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px;
+    border: 1px solid var(--aei-line);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 18px 50px rgba(30, 41, 59, 0.14);
+    backdrop-filter: blur(16px);
+  }
+
+  .student-nav a {
+    min-width: max-content;
+    min-height: 40px;
+    padding: 10px 12px;
+    font-size: 0.86rem;
+  }
+
+  .student-hero,
+  .next-step-card,
+  .student-panel,
+  .metric-card,
+  .auth-card,
+  .hero-card,
+  .panel-card {
+    border-radius: 22px;
+  }
+
+  .student-hero,
+  .next-step-card,
+  .student-panel,
+  .hero-card,
+  .panel-card {
+    padding: 20px;
+  }
+
+  .student-hero h1 {
+    font-size: 2rem;
+  }
+
+  .metric-grid,
+  .auth-helper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel-heading,
+  .status-strip,
+  .admin-hero-layout,
+  .assessment-answer-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

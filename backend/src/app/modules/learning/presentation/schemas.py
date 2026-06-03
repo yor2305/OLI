@@ -56,6 +56,30 @@ class LearningPathResponse(BaseModel):
     updated_at: datetime
 
 
+class LearningPathCompetenceProgressResponse(BaseModel):
+    sequence_order: int
+    competence_id: UUID
+    competence_code: str
+    competence_name: str
+    competence_description: str
+    competence_domain: str
+    competence_level: str
+    progress_id: UUID | None
+    progress_status: str | None
+    evidence_count: int
+
+
+class LearningPathDetailsResponse(BaseModel):
+    id: UUID
+    user_id: UUID
+    title: str
+    objective: str
+    status: str
+    created_at: datetime
+    updated_at: datetime
+    competences: list[LearningPathCompetenceProgressResponse]
+
+
 class LearningProgressResponse(BaseModel):
     id: UUID
     user_id: UUID
@@ -65,6 +89,34 @@ class LearningProgressResponse(BaseModel):
     evidence_count: int
     created_at: datetime
     updated_at: datetime
+
+
+class LearningDiagnosticSummaryResponse(BaseModel):
+    user_id: UUID
+    level: str
+    summary: str
+    recommended_action: str
+    total_paths: int
+    total_progress_items: int
+    mastered_count: int
+    in_progress_count: int
+    reinforcement_count: int
+    not_started_count: int
+    evidence_count: int
+
+
+class LearningNextStepRecommendationResponse(BaseModel):
+    user_id: UUID
+    action: str
+    priority: str
+    title: str
+    description: str
+    reason: str
+    competence_id: UUID | None = None
+    competence_name: str | None = None
+    competence_description: str | None = None
+    progress_id: UUID | None = None
+    path_id: UUID | None = None
 
 
 class UpdateLearningProgressRequest(BaseModel):

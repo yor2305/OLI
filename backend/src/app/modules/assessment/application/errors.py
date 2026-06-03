@@ -1,22 +1,25 @@
-class AssessmentApplicationError(Exception):
+from app.shared.errors import OLIApplicationError, OLIConflictError, OLINotFoundError, OLIValidationError
+
+
+class AssessmentApplicationError(OLIApplicationError):
     pass
 
 
-class AssessmentCompetenceNotFoundError(AssessmentApplicationError):
+class AssessmentCompetenceNotFoundError(OLINotFoundError):
     pass
 
 
-class ExerciseNotFoundError(AssessmentApplicationError):
+class ExerciseNotFoundError(OLINotFoundError):
     pass
 
 
-class StudentAnswerNotFoundError(AssessmentApplicationError):
+class StudentAnswerNotFoundError(OLINotFoundError):
     pass
 
 
-class EvaluationResultAlreadyExistsError(AssessmentApplicationError):
+class EvaluationResultAlreadyExistsError(OLIConflictError):
     pass
 
 
-class EvaluationScoreInvalidError(AssessmentApplicationError):
+class EvaluationScoreInvalidError(OLIValidationError):
     pass

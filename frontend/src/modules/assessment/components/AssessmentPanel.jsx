@@ -123,7 +123,7 @@ export default function AssessmentPanel({ userId, competences }) {
   const exerciseAnswers = answers.filter((a) => a.exercise_id === selectedExercise?.id)
 
   return (
-    <section className="student-panel wide-panel" id="evaluaciones">
+    <section className="student-panel wide-panel" id="evaluacion">
       <div className="panel-heading compact-heading">
         <div>
           <p className="panel-kicker">PNL_ASSESSMENT_RESULT</p>

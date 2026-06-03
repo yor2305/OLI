@@ -6,16 +6,28 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.modules.learning.application.dto.competence_dto import CompetenceDTO
 from app.modules.learning.application.dto.learning_path_dto import (
+    LearningPathCompetenceProgressDTO,
+    LearningPathDetailsDTO,
     LearningPathDTO,
     LearningProgressDTO,
 )
+from app.modules.learning.application.dto.diagnostic_dto import LearningDiagnosticSummaryDTO
+from app.modules.learning.application.dto.recommendation_dto import (
+    LearningNextStepRecommendationDTO,
+)
 from app.modules.learning.domain.entities import (
     CompetenceLevel,
+    LearningDiagnosticLevel,
     LearningPathStatus,
     LearningProgressStatus,
+    LearningRecommendationAction,
+    LearningRecommendationPriority,
 )
 from app.modules.learning.presentation.routes import (
     get_create_competence_use_case,
+    get_learning_diagnostic_summary_use_case,
+    get_learning_next_step_recommendation_use_case,
+    get_learning_path_details_use_case,
     get_create_learning_path_use_case,
     get_list_competences_use_case,
     get_list_learning_paths_by_user_use_case,
@@ -116,6 +128,83 @@ class FakeListLearningProgressByPathUseCase:
                 updated_at=now,
             )
         ]
+
+
+class FakeGetLearningPathDetailsUseCase:
+    def execute(self, path_id: UUID):
+        now = datetime(2026, 6, 1, tzinfo=timezone.utc)
+        return LearningPathDetailsDTO(
+            id=path_id,
+            user_id=UUID("11111111-1111-1111-1111-111111111111"),
+            title="Ruta Python inicial",
+            objective="Aprender fundamentos iniciales de programación.",
+            status=LearningPathStatus.ACTIVE,
+            created_at=now,
+            updated_at=now,
+            competences=[
+                LearningPathCompetenceProgressDTO(
+                    sequence_order=1,
+                    competence_id=UUID("44444444-4444-4444-4444-444444444444"),
+                    competence_code="PROG-VARS",
+                    competence_name="Variables",
+                    competence_description="Comprender variables en programación.",
+                    competence_domain="PROGRAMMING",
+                    competence_level="BASIC",
+                    progress_id=UUID("66666666-6666-6666-6666-666666666666"),
+                    progress_status=LearningProgressStatus.NOT_STARTED,
+                    evidence_count=0,
+                )
+            ],
+        )
+
+
+class FakeOtherUserLearningPathDetailsUseCase(FakeGetLearningPathDetailsUseCase):
+    def execute(self, path_id: UUID):
+        details = super().execute(path_id)
+        return LearningPathDetailsDTO(
+            id=details.id,
+            user_id=UUID("33333333-3333-3333-3333-333333333333"),
+            title=details.title,
+            objective=details.objective,
+            status=details.status,
+            created_at=details.created_at,
+            updated_at=details.updated_at,
+            competences=details.competences,
+        )
+
+
+class FakeGetLearningDiagnosticSummaryUseCase:
+    def execute(self, user_id: UUID):
+        return LearningDiagnosticSummaryDTO(
+            user_id=user_id,
+            level=LearningDiagnosticLevel.ACTIVE,
+            summary="El estudiante esta avanzando en la ruta con progreso verificable.",
+            recommended_action="Continuar la siguiente competencia pendiente y registrar evidencia.",
+            total_paths=1,
+            total_progress_items=2,
+            mastered_count=0,
+            in_progress_count=1,
+            reinforcement_count=0,
+            not_started_count=1,
+            evidence_count=1,
+        )
+
+
+class FakeGetLearningNextStepRecommendationUseCase:
+    def execute(self, user_id: UUID):
+        return LearningNextStepRecommendationDTO(
+            user_id=user_id,
+            action=LearningRecommendationAction.CONTINUE_PRACTICE,
+            priority=LearningRecommendationPriority.MEDIUM,
+            title="Continuar Variables",
+            description="Comprender variables en programación.",
+            reason="La competencia esta iniciada y necesita mas evidencia.",
+            competence_id=UUID("44444444-4444-4444-4444-444444444444"),
+            competence_name="Variables",
+            competence_description="Comprender variables en programación.",
+            progress_id=UUID("66666666-6666-6666-6666-666666666666"),
+            path_id=UUID("55555555-5555-5555-5555-555555555555"),
+        )
 
 
 class FakeUpdateLearningProgressUseCase:
@@ -255,6 +344,108 @@ def test_list_learning_progress_by_path_endpoint_returns_progress() -> None:
     app.dependency_overrides.clear()
     assert response.status_code == 200
     assert response.json()[0]["status"] == "NOT_STARTED"
+
+
+def test_get_learning_path_details_endpoint_returns_ordered_details() -> None:
+    app.dependency_overrides[get_learning_path_details_use_case] = (
+        FakeGetLearningPathDetailsUseCase
+    )
+    override_auth_student()
+    client = TestClient(app)
+
+    response = client.get(
+        "/api/v1/learning/paths/55555555-5555-5555-5555-555555555555/details",
+        headers=VALID_SESSION_HEADER,
+    )
+
+    app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert response.json()["competences"][0]["sequence_order"] == 1
+    assert response.json()["competences"][0]["competence_name"] == "Variables"
+
+
+def test_get_learning_path_details_endpoint_forbids_other_student_path() -> None:
+    app.dependency_overrides[get_learning_path_details_use_case] = (
+        FakeOtherUserLearningPathDetailsUseCase
+    )
+    override_auth_student()
+    client = TestClient(app)
+
+    response = client.get(
+        "/api/v1/learning/paths/55555555-5555-5555-5555-555555555555/details",
+        headers=VALID_SESSION_HEADER,
+    )
+
+    app.dependency_overrides.clear()
+    assert response.status_code == 403
+
+
+def test_get_learning_diagnostic_summary_endpoint_returns_summary() -> None:
+    app.dependency_overrides[get_learning_diagnostic_summary_use_case] = (
+        FakeGetLearningDiagnosticSummaryUseCase
+    )
+    override_auth_student()
+    client = TestClient(app)
+
+    response = client.get(
+        "/api/v1/learning/users/11111111-1111-1111-1111-111111111111/diagnostic-summary",
+        headers=VALID_SESSION_HEADER,
+    )
+
+    app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert response.json()["level"] == "ACTIVE"
+    assert response.json()["recommended_action"] == "Continuar la siguiente competencia pendiente y registrar evidencia."
+
+
+def test_get_learning_diagnostic_summary_endpoint_forbids_other_student() -> None:
+    app.dependency_overrides[get_learning_diagnostic_summary_use_case] = (
+        FakeGetLearningDiagnosticSummaryUseCase
+    )
+    override_auth_student()
+    client = TestClient(app)
+
+    response = client.get(
+        "/api/v1/learning/users/33333333-3333-3333-3333-333333333333/diagnostic-summary",
+        headers=VALID_SESSION_HEADER,
+    )
+
+    app.dependency_overrides.clear()
+    assert response.status_code == 403
+
+
+def test_get_learning_next_step_recommendation_endpoint_returns_recommendation() -> None:
+    app.dependency_overrides[get_learning_next_step_recommendation_use_case] = (
+        FakeGetLearningNextStepRecommendationUseCase
+    )
+    override_auth_student()
+    client = TestClient(app)
+
+    response = client.get(
+        "/api/v1/learning/users/11111111-1111-1111-1111-111111111111/next-step-recommendation",
+        headers=VALID_SESSION_HEADER,
+    )
+
+    app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert response.json()["action"] == "CONTINUE_PRACTICE"
+    assert response.json()["competence_name"] == "Variables"
+
+
+def test_get_learning_next_step_recommendation_endpoint_forbids_other_student() -> None:
+    app.dependency_overrides[get_learning_next_step_recommendation_use_case] = (
+        FakeGetLearningNextStepRecommendationUseCase
+    )
+    override_auth_student()
+    client = TestClient(app)
+
+    response = client.get(
+        "/api/v1/learning/users/33333333-3333-3333-3333-333333333333/next-step-recommendation",
+        headers=VALID_SESSION_HEADER,
+    )
+
+    app.dependency_overrides.clear()
+    assert response.status_code == 403
 
 
 def test_update_learning_progress_endpoint_returns_updated_progress() -> None:

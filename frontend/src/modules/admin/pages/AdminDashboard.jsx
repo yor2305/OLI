@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 
 import { appConfig } from '../../../config/env.js'
 import UserBadge from '../../../shared/components/UserBadge.jsx'
-import { getRoles } from '../../auth/services/authApi.js'
+import { getRoles } from '../../identity/services/identityApi.js'
 import { getCompetences } from '../../learning/services/learningApi.js'
 import CreateExercisePanel from '../components/CreateExercisePanel.jsx'
 import EvaluateAnswersPanel from '../components/EvaluateAnswersPanel.jsx'
@@ -30,9 +30,9 @@ export default function AdminDashboard() {
   }, [])
 
   return (
-    <section className="dashboard-shell">
+    <section className="dashboard-shell admin-shell">
       <header className="hero-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="admin-hero-layout">
           <div>
             <p className="eyebrow">OpenCode Learning Intelligence</p>
             <h1>Panel de Administracion</h1>

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 import { api, getStoredSessionId, setStoredSessionId } from '../api/client.js'
+import { endSession, getRoles, getUser, login as loginRequest } from '../../modules/identity/services/identityApi.js'
 
 const AuthContext = createContext(null)
 
@@ -9,11 +10,17 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  async function loadUserProfile(userId) {
+    const [profile, roles] = await Promise.all([getUser(userId), getRoles()])
+    const role = roles.find((item) => item.id === profile.role_id)
+    return { ...profile, role_code: role?.code ?? 'UNKNOWN' }
+  }
+
   useEffect(() => {
     const stored = getStoredSessionId()
     if (stored) {
       setSession({ id: stored })
-      api(`/identity/users/me`).then(setUser).catch(() => {
+      api('/identity/users/me').then((profile) => loadUserProfile(profile.id)).then(setUser).catch(() => {
         setStoredSessionId(null)
         setSession(null)
       }).finally(() => setLoading(false))
@@ -23,13 +30,10 @@ export function AuthProvider({ children }) {
   }, [])
 
   async function login(email, password) {
-    const result = await api('/identity/sessions', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    })
+    const result = await loginRequest({ email, password })
     setStoredSessionId(result.id)
     setSession({ id: result.id, user_id: result.user_id })
-    const profile = await api(`/identity/users/${result.user_id}`)
+    const profile = await loadUserProfile(result.user_id)
     setUser(profile)
     return result
   }
@@ -37,7 +41,7 @@ export function AuthProvider({ children }) {
   function logout() {
     const sid = getStoredSessionId()
     if (sid) {
-      api(`/identity/sessions/${sid}/end`, { method: 'POST' }).catch(() => {})
+      endSession(sid).catch(() => {})
     }
     setStoredSessionId(null)
     setSession(null)

@@ -5,3 +5,4 @@ frontend/dist/
 backend/src/oli_backend.egg-info/
 backend/src/**/__pycache__/
 *.pyc
+.playwright-mcp/

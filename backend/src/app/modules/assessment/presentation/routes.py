@@ -48,6 +48,7 @@ from app.modules.assessment.presentation.schemas import (
 from app.modules.learning.application.commands.update_learning_progress import (
     UpdateLearningProgressUseCase,
 )
+from app.modules.learning.application.services.progress_sync import LearningProgressSyncService
 from app.modules.learning.infrastructure.persistence.repositories import (
     SqlAlchemyCompetenceRepository,
     SqlAlchemyLearningProgressRepository,
@@ -85,13 +86,14 @@ def get_list_user_answers_use_case(session: Session = Depends(get_db_session)) -
 def get_evaluate_and_sync_progress_use_case(
     session: Session = Depends(get_db_session),
 ) -> EvaluateAndSyncProgressUseCase:
+    progress_repository = SqlAlchemyLearningProgressRepository(session)
     return EvaluateAndSyncProgressUseCase(
         answer_repository=SqlAlchemyStudentAnswerRepository(session),
         result_repository=SqlAlchemyEvaluationResultRepository(session),
         exercise_repository=SqlAlchemyExerciseRepository(session),
-        progress_repository=SqlAlchemyLearningProgressRepository(session),
-        update_progress_use_case=UpdateLearningProgressUseCase(
-            SqlAlchemyLearningProgressRepository(session),
+        progress_sync=LearningProgressSyncService(
+            progress_repository=progress_repository,
+            update_progress_use_case=UpdateLearningProgressUseCase(progress_repository),
         ),
     )
 

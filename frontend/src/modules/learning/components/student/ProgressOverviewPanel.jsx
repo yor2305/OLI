@@ -1,12 +1,6 @@
-const statusLabels = {
-  NOT_STARTED: 'No iniciado',
-  IN_PROGRESS: 'En progreso',
-  IN_REINFORCEMENT: 'En refuerzo',
-  MASTERED: 'Dominado',
-}
-
-export default function ProgressOverviewPanel({ competences, progressItems }) {
+export default function ProgressOverviewPanel({ competences, progressItems, statusLabels }) {
   function competenceNameFor(progress) {
+    if (progress.competence_name) return progress.competence_name
     const competence = competences.find((item) => item.id === progress.competence_id)
     return competence?.name ?? 'Competencia pendiente'
   }
@@ -22,12 +16,12 @@ export default function ProgressOverviewPanel({ competences, progressItems }) {
       </div>
       <div className="progress-card-list">
         {progressItems.map((progress) => (
-          <article className="progress-soft-card" key={progress.id}>
+          <article className={`progress-soft-card status-${progress.status.toLowerCase()}`} key={progress.id}>
             <div>
               <strong>{competenceNameFor(progress)}</strong>
               <span>{statusLabels[progress.status] ?? progress.status}</span>
             </div>
-            <small>{progress.evidence_count} evidencias</small>
+            <small aria-label={`${progress.evidence_count} evidencias registradas`}>{progress.evidence_count} evidencias</small>
           </article>
         ))}
         {!progressItems.length ? (

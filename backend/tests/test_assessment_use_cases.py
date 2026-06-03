@@ -36,6 +36,7 @@ from app.modules.assessment.domain.entities import (
 from app.modules.learning.application.commands.update_learning_progress import (
     UpdateLearningProgressUseCase,
 )
+from app.modules.learning.application.services.progress_sync import LearningProgressSyncService
 from app.modules.learning.domain.entities import (
     Competence,
     CompetenceLevel,
@@ -340,8 +341,9 @@ def test_evaluate_and_sync_creates_evaluation_and_updates_progress() -> None:
     exercise_repo = InMemoryExerciseRepository(build_exercise())
     progress_repo = InMemoryLearningProgressRepository(build_learning_progress())
     update_use_case = UpdateLearningProgressUseCase(progress_repo)
+    progress_sync = LearningProgressSyncService(progress_repo, update_use_case)
     use_case = EvaluateAndSyncProgressUseCase(
-        answer_repo, result_repo, exercise_repo, progress_repo, update_use_case,
+        answer_repo, result_repo, exercise_repo, progress_sync,
     )
 
     result = use_case.execute(
@@ -369,8 +371,9 @@ def test_evaluate_and_sync_skips_progress_when_no_exercise() -> None:
     exercise_repo = InMemoryExerciseRepository(None)
     progress_repo = InMemoryLearningProgressRepository(build_learning_progress())
     update_use_case = UpdateLearningProgressUseCase(progress_repo)
+    progress_sync = LearningProgressSyncService(progress_repo, update_use_case)
     use_case = EvaluateAndSyncProgressUseCase(
-        answer_repo, result_repo, exercise_repo, progress_repo, update_use_case,
+        answer_repo, result_repo, exercise_repo, progress_sync,
     )
 
     result = use_case.execute(
@@ -392,8 +395,9 @@ def test_evaluate_and_sync_skips_progress_when_no_progress_record() -> None:
     exercise_repo = InMemoryExerciseRepository(build_exercise())
     progress_repo = InMemoryLearningProgressRepository(None)
     update_use_case = UpdateLearningProgressUseCase(progress_repo)
+    progress_sync = LearningProgressSyncService(progress_repo, update_use_case)
     use_case = EvaluateAndSyncProgressUseCase(
-        answer_repo, result_repo, exercise_repo, progress_repo, update_use_case,
+        answer_repo, result_repo, exercise_repo, progress_sync,
     )
 
     result = use_case.execute(
@@ -419,8 +423,9 @@ def test_evaluate_and_sync_still_returns_evaluation_when_duplicate() -> None:
     exercise_repo = InMemoryExerciseRepository(build_exercise())
     progress_repo = InMemoryLearningProgressRepository(build_learning_progress())
     update_use_case = UpdateLearningProgressUseCase(progress_repo)
+    progress_sync = LearningProgressSyncService(progress_repo, update_use_case)
     use_case = EvaluateAndSyncProgressUseCase(
-        answer_repo, result_repo, exercise_repo, progress_repo, update_use_case,
+        answer_repo, result_repo, exercise_repo, progress_sync,
     )
 
     with pytest.raises(EvaluationResultAlreadyExistsError):

@@ -18,6 +18,11 @@ $env:STITCH_PROJECT_ID = $projectId
 $env:NO_COLOR = "1"
 $env:CI = "1"
 
+# Stitch API currently rejects API-key auth for this MCP surface. The SDK
+# prefers STITCH_API_KEY over STITCH_ACCESS_TOKEN when both exist, so remove
+# any inherited API key before generating and exporting the OAuth token.
+Remove-Item Env:STITCH_API_KEY -ErrorAction SilentlyContinue
+
 $token = & $gcloud auth application-default print-access-token
 if (-not $token) {
   throw "Could not generate Stitch OAuth access token. Run: npx @_davideast/stitch-mcp doctor --verbose"

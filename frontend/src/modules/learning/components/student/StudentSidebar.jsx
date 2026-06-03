@@ -1,6 +1,14 @@
 import UserBadge from '../../../../shared/components/UserBadge.jsx'
 
-const navItems = ['Inicio', 'Agentes', 'Rutas', 'Progreso', 'Ejercicios', 'Evaluacion', 'Conocimiento']
+const navItems = [
+  ['Inicio', 'inicio'],
+  ['Agentes', 'agentes'],
+  ['Rutas', 'rutas'],
+  ['Progreso', 'progreso'],
+  ['Ejercicios', 'ejercicios'],
+  ['Evaluacion', 'evaluacion'],
+  ['Conocimiento', 'conocimiento'],
+]
 
 export default function StudentSidebar() {
   return (
@@ -9,10 +17,10 @@ export default function StudentSidebar() {
         <span>OLI</span>
         <strong>Learning Intelligence</strong>
       </div>
-      <nav className="student-nav">
-        {navItems.map((item, index) => (
-          <a className={index === 0 ? 'active' : ''} href={`#${item.toLowerCase()}`} key={item}>
-            {item}
+      <nav className="student-nav" aria-label="Secciones de aprendizaje">
+        {navItems.map(([label, target], index) => (
+          <a className={index === 0 ? 'active' : ''} href={`#${target}`} key={target} aria-current={index === 0 ? 'page' : undefined}>
+            {label}
           </a>
         ))}
       </nav>

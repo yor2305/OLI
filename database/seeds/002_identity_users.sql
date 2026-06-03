@@ -1,0 +1,5 @@
+-- Snapshot documental. Fuente ejecutable: backend/src/app/core/seed.py
+-- Usuarios de prueba actuales:
+-- student@oli.com / student123 / STUDENT
+-- admin@oli.com / admin123 / ADMIN
+-- teacher@oli.com / teacher123 / TEACHER

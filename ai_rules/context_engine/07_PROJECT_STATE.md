@@ -4,7 +4,7 @@
 
 ## Estado Oficial del Proyecto
 
-**Versión:** 2.1
+**Versión:** 2.5
 
 **Estado:** Activo
 
@@ -91,7 +91,7 @@ Implementación
 
 ## Subfase Actual
 
-Implementación backend del Assessment MVP: ejercicios, respuestas de estudiante y evaluación manual inicial.
+Detalle de ruta Learning con competencias ordenadas y progreso oficial.
 
 ---
 
@@ -379,6 +379,15 @@ Hitos alcanzados:
 * Frontend Admin Dashboard: `PNL_ADMIN_DASHBOARD` con 3 paneles extraídos (`UsersPanel`, `CreateExercisePanel`, `EvaluateAnswersPanel`) conectados a endpoints reales de Identity, Learning y Assessment.
 * Frontend Auth UX: `UserBadge` con nombre, rol y logout en ambos dashboards; spinner de carga inicial; cierre de sesión en frontend y backend.
 * Backend `GET /identity/users/me`: endpoint público autenticado que retorna perfil del usuario según `X-Session-Id`.
+* Auditoria arquitectonica aplicada: repositorios Assessment unificados a `typing.Protocol`, jerarquia compartida de errores de aplicacion, contrato compartido `LearningProgressSyncPort` para desacoplar Assessment de Learning, routing frontend declarativo con `react-router-dom`, consolidacion de servicios API Identity/Auth, TailwindCSS v4 activado via `@tailwindcss/vite`, ADR-008 a ADR-013 y validaciones `pytest`/`npm run build` exitosas.
+* Rediseño UX/UI de `PNL_DASHBOARD_STUDENT`: hook `useStudentDashboardData`, componentes `NextStepPanel` y `DiagnosticPanel`, hero guiado, navegación lateral mejorada, siguiente paso recomendado, estado de aprendizaje, métricas reales, progreso con estados visuales, evaluación integrada y paleta clara de baja fatiga visual.
+* Diseño web aplicado con Stitch MCP funcionando: proyecto Stitch `OLI Web App UX Redesign`, referencias desktop/mobile de `PNL_DASHBOARD_STUDENT`, sistema visual `Adaptive Engineering Intelligence` traducido a React/CSS existente, login/admin alineados a paleta clara y build frontend validado.
+* Plan profesional de ejecucion backend MVP documentado en `docs/architecture/OLI_BACKEND_MVP_EXECUTION_PLAN.md`, con fases por vertical slices: Learning Intelligence Foundation, Assessment Depth, Agent Context Preparation, Knowledge Foundations y Analytics MVP.
+* Backend Learning Diagnostic Summary: endpoint `GET /api/v1/learning/users/{user_id}/diagnostic-summary`, caso de uso `GetLearningDiagnosticSummaryUseCase`, DTO/schema de diagnostico, enum `LearningDiagnosticLevel`, repositorio `list_by_user`, control de autorizacion por propietario/roles y pruebas unitarias/API.
+* Backend Learning Next Step Recommendation: endpoint `GET /api/v1/learning/users/{user_id}/next-step-recommendation`, caso de uso `GetLearningNextStepRecommendationUseCase`, DTO/schema de recomendacion, enums `LearningRecommendationAction` y `LearningRecommendationPriority`, ADR-014 y pruebas unitarias/API.
+* Frontend Student Dashboard integrado con diagnostico y recomendacion reales: `useStudentDashboardData` consume endpoints Learning oficiales, elimina carga innecesaria de listado global de usuarios para estudiante y usa `AuthContext.user`.
+* Backend Learning Path Details: endpoint `GET /api/v1/learning/paths/{path_id}/details`, caso de uso `GetLearningPathDetailsUseCase`, DTO/schema de detalle de ruta con competencias ordenadas y progreso asociado, ADR-015 y pruebas unitarias/API.
+* Frontend Student Dashboard usa detalle oficial de ruta para renderizar progreso por competencia sin derivar nombres desde catalogo global.
 
 ---
 
@@ -511,6 +520,36 @@ Aprobado mediante `ADR-006`.
 
 ---
 
+DA-012
+
+Todo modelo ORM deberá declarar `name=` explícito en cada `ForeignKeyConstraint` para que los nombres coincidan exactamente con los definidos en las migraciones Alembic, evitando drift falso en `alembic revision --autogenerate`.
+
+Estado:
+
+Aprobado mediante `ADR-007`.
+
+---
+
+DA-013
+
+La recomendacion de siguiente paso de Learning se derivara inicialmente desde rutas, progreso y competencias existentes, sin tabla nueva ni motor Strategy prematuro.
+
+Estado:
+
+Aprobado mediante `ADR-014`.
+
+---
+
+DA-014
+
+El detalle de ruta Learning se expondra como read model de aplicacion para centralizar la composicion ruta -> competencia -> progreso y reducir derivaciones del frontend.
+
+Estado:
+
+Aprobado mediante `ADR-015`.
+
+---
+
 # 11. RIESGOS ACTUALES
 
 R-001
@@ -593,7 +632,19 @@ R-013
 
 R-014
 
-Alembic crea tablas con nombres en mayúsculas (ej. `"REF_IDENTITY_ROLE"`) debido a que SQLAlchemy/Alembic cita identificadores con mayúsculas en PostgreSQL. El seed debe usar modelos ORM (que manejan el quoting correctamente) y no raw SQL, que PostgreSQL doblega a minúsculas.
+Riesgo mitigado: se agregaron nombres explícitos a todas las ForeignKey en los 12 modelos ORM de Identity, Learning y Assessment para que coincidan exactamente con los nombres en las migraciones Alembic. Los 55 tests backend pasaron. Ahora `alembic revision --autogenerate` no detectará drift falso por nombres de constraints. Persistir esta práctica en nuevos modelos.
+
+---
+
+R-015
+
+Riesgo mitigado parcialmente: Stitch MCP respondio 401 porque el proceso MCP podia preferir `STITCH_API_KEY` heredada sobre OAuth. El wrapper `.opencode/scripts/stitch-proxy.ps1` ahora elimina `STITCH_API_KEY`, genera `STITCH_ACCESS_TOKEN` con gcloud empaquetado y se agrego `stitch-doctor.ps1`. `doctor --verbose` reporto Stitch API Healthy (200), `All checks passed!` y salida controlada `exit_code=0`. `opencode.jsonc` amplio timeout Stitch a 180000 ms. Reiniciar OpenCode sigue siendo obligatorio para reemplazar el proceso MCP ya cargado.
+
+---
+
+R-016
+
+TailwindCSS v4 ya esta activo, pero aun coexiste con CSS legacy monolitico para evitar regresiones visuales. Mantener migracion incremental por componente hasta reducir la hoja global.
 
 ---
 
@@ -605,9 +656,9 @@ Consolidar la primera integración funcional del producto sobre la base técnica
 
 Orden recomendado:
 
-1. Implementar frontend `PNL_ASSESSMENT_RESULT` conectado a los endpoints reales de Assessment.
-2. Extraer paneles de AdminDashboard a componentes separados en `modules/admin/components/`.
-3. Agregar indicador visual de usuario autenticado (nombre, rol, botón de logout) en ambos dashboards.
+1. Agregar medicion basica de rendimiento frontend/API para confirmar tiempos de carga del dashboard estudiante.
+2. Implementar infraestructura de pruebas frontend para hooks, routing protegido y componentes criticos.
+3. Continuar migracion incremental de CSS legacy hacia TailwindCSS por componente.
 
 ---
 
@@ -679,8 +730,6 @@ Commit recomendado: `[BACKEND] Autorización real con sesiones estadoful`
 
 Estado: COMPLETADO
 
-Próximo paso: Integrar evidencias formales desde Assessment hacia Learning Progress mediante caso de uso explicito.
-
 ---
 
 ## Actividad 2
@@ -749,5 +798,176 @@ Descripción:
 - `authenticator`: Se importa `UserBadge` en `AdminDashboard` y `StudentSidebar`; se inyecta `logout` que cierra sesión tanto en frontend (localStorage) como backend (`POST /sessions/{id}/end`).
 
 Commit recomendado: `[FRONTEND] Extrae paneles admin, UserBadge, /users/me endpoint`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 6
+
+Fecha: 2026-06-02
+
+Área: Backend / SQLAlchemy FK Naming
+
+Descripción:
+- Agregados nombres explícitos (`name=`) a todas las ForeignKeyConstraint en los 12 modelos ORM de Identity (4), Learning (5) y Assessment (3).
+- Los nombres coinciden exactamente con los definidos en las 7 migraciones Alembic existentes.
+- Resuelve el issue R-014: ahora `alembic revision --autogenerate` no detectará drift falso por nombres de constraints.
+- Los 55 tests backend pasaron sin cambios.
+- Patrón aplicado: todo nuevo modelo ORM deberá declarar `name=` explícito en cada `ForeignKey`.
+
+Commit recomendado: `[BACKEND] FK naming explícito en modelos ORM`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 7
+
+Fecha: 2026-06-02
+
+Área: Arquitectura / Backend / Frontend
+
+Descripción:
+- Corregidos hallazgos arquitectonicos: repositorios Assessment migrados de ABC a `typing.Protocol`; errores de aplicacion unificados con `shared/errors.py`; Assessment desacoplado de Learning mediante `shared/contracts/learning.py` y `LearningProgressSyncService`.
+- Frontend: agregado `react-router-dom` con rutas `/login`, `/student`, `/admin`, guardas `RequireAuth`, `RequireRole` y `PublicOnly`.
+- Consolidado cliente API de Identity: `identityApi.js` es la implementacion unica y `authApi.js` queda como re-export temporal.
+- TailwindCSS v4 activado mediante `@tailwindcss/vite` y `@import "tailwindcss"`.
+- Documentados ADR-008 a ADR-013.
+- Verificado: backend `pytest` con 55 passed; frontend `npm run build` exitoso.
+
+Commit recomendado: `[ARCH] Corrige alineacion backend frontend API`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 8
+
+Fecha: 2026-06-02
+
+Área: Frontend / UX UI
+
+Descripción:
+- Leido y aplicado `docs/design/OLI_WEB_DESIGN_AUDIT_AND_STITCH_PROMPT.md` como especificacion UX.
+- Stitch MCP fue invocado, pero fallo con 401 por credenciales OAuth2 invalidas/no disponibles en el proceso actual.
+- Rediseñado `PNL_DASHBOARD_STUDENT` como experiencia educativa guiada, intuitiva y de baja carga cognitiva.
+- Añadido hook `useStudentDashboardData` para separar carga/derivacion de datos reales de la presentacion.
+- Añadidos `NextStepPanel` y `DiagnosticPanel`.
+- Ajustados `StudentHero`, `StudentSidebar`, `ProgressOverviewPanel`, `FeedbackPanel`, `AssessmentPanel` y estilos globales para paleta clara elegante, estados visuales, foco accesible y responsive.
+- Verificado: frontend `npm run build` exitoso.
+
+Commit recomendado: `[FRONTEND] Rediseña dashboard estudiante OLI`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 9
+
+Fecha: 2026-06-02
+
+Área: OpenCode / MCP / Stitch
+
+Descripción:
+- Analizado a profundidad el fallo 401 de Stitch MCP.
+- Verificado que `~/.stitch-mcp` existe, gcloud empaquetado esta instalado y el proyecto activo es `mimetic-perigee-447100-e7`.
+- Ejecutado `stitch-mcp doctor --verbose`: Stitch API Healthy (200), All checks passed.
+- Identificada causa probable: el SDK de Stitch prefiere `STITCH_API_KEY` si existe, y la API MCP rechaza API keys para esta superficie.
+- Corregido `.opencode/scripts/stitch-proxy.ps1` para eliminar `STITCH_API_KEY` antes de exportar `STITCH_ACCESS_TOKEN`.
+- Agregado `.opencode/scripts/stitch-doctor.ps1` y documentacion operativa `docs/operations/STITCH_MCP_OPENCODE.md`.
+- Ampliado timeout de Stitch MCP en `opencode.jsonc` a 180000 ms para operaciones de diseño.
+- Validado por CLI que Stitch lista herramientas MCP usando OAuth sin API key.
+
+Commit recomendado: `[MCP] Corrige autenticacion OAuth de Stitch`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 10
+
+Fecha: 2026-06-02
+
+Área: Frontend / UX UI / Stitch
+
+Descripción:
+- Leido y aplicado `docs/design/OLI_WEB_DESIGN_AUDIT_AND_STITCH_PROMPT.md` como especificacion de experiencia web.
+- Usado Stitch MCP ya funcional para crear el proyecto `OLI Web App UX Redesign` (`2672033725745533963`).
+- Generadas referencias desktop y mobile para `PNL_DASHBOARD_STUDENT` con el sistema visual `Adaptive Engineering Intelligence`.
+- Traducido el diseño a la aplicacion React existente sin crear pantallas innecesarias: `StudentSidebar`, `StudentHero`, `AgentSelectionPanel`, `ProgressOverviewPanel`, `FeedbackPanel`, `LoginPage`, `AdminDashboard`, `UserBadge` y `index.css`.
+- Ajustada navegacion del estudiante a Inicio, Agentes, Rutas, Progreso, Ejercicios, Evaluacion y Conocimiento.
+- Agregado bloque de conocimiento especializado en agentes sin simular capacidades no implementadas.
+- Unificada paleta clara profesional para login, dashboard estudiante y admin; agregados foco accesible, tarjetas por capas, navegacion mobile fija y soporte `prefers-reduced-motion`.
+- Corregido `id` duplicado de evaluacion separando feedback pedagogico de `AssessmentPanel`.
+- Verificado: frontend `npm run build` exitoso.
+
+Commit recomendado: `[FRONTEND] Aplica diseño web OLI con Stitch`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 11
+
+Fecha: 2026-06-02
+
+Área: Backend / Learning / Planning
+
+Descripción:
+- Creado `docs/architecture/OLI_BACKEND_MVP_EXECUTION_PLAN.md` como plan profesional para avanzar rapido con modulos, funciones y blueprint sin romper arquitectura.
+- Priorizadas fases por vertical slices: Learning Intelligence Foundation, Assessment Depth, Agent Context Preparation, Knowledge Foundations y Analytics MVP.
+- Implementado primer slice ejecutable del plan: `Learning Diagnostic Summary` dentro del modulo Learning.
+- Agregado enum de dominio `LearningDiagnosticLevel` y DTO `LearningDiagnosticSummaryDTO`.
+- Agregado caso de uso `GetLearningDiagnosticSummaryUseCase`, que deriva diagnostico desde rutas, progreso y evidencia existente sin crear tablas nuevas.
+- Agregado metodo `list_by_user` en `LearningProgressRepository` y repositorio SQLAlchemy.
+- Agregado endpoint protegido `GET /api/v1/learning/users/{user_id}/diagnostic-summary` con autorizacion por propietario o roles `ADMIN`/`TEACHER`.
+- Agregadas pruebas unitarias del caso de uso, pruebas API y cobertura del endpoint en validacion de autenticacion.
+- Verificado: backend `pytest` con 60 passed.
+
+Commit recomendado: `[BACKEND] Implementa diagnostico Learning MVP`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 12
+
+Fecha: 2026-06-02
+
+Área: Backend / Frontend / Learning Integration
+
+Descripción:
+- Implementado slice `Learning Next Step Recommendation` como caso de uso de lectura dentro del bounded context Learning.
+- Agregados enums de dominio `LearningRecommendationAction` y `LearningRecommendationPriority`.
+- Agregado DTO `LearningNextStepRecommendationDTO` y schema `LearningNextStepRecommendationResponse`.
+- Agregado endpoint protegido `GET /api/v1/learning/users/{user_id}/next-step-recommendation` con autorizacion por propietario o roles `ADMIN`/`TEACHER`.
+- Documentado `ADR-014` para derivar recomendacion desde rutas, progreso y competencias existentes sin tabla nueva ni Strategy prematuro.
+- Integrado `PNL_DASHBOARD_STUDENT` con diagnostico real y recomendacion real desde backend.
+- Optimizado `useStudentDashboardData`: elimina `GET /identity/users` para estudiante y usa `AuthContext.user`, reduciendo llamadas iniciales y riesgo de autorizacion innecesaria.
+- Verificado: backend `pytest` con 65 passed; frontend `npm run build` exitoso.
+
+Commit recomendado: `[LEARNING] Integra diagnostico y recomendacion de siguiente paso`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 13
+
+Fecha: 2026-06-02
+
+Área: Backend / Frontend / Learning Integration
+
+Descripción:
+- Implementado slice `Learning Path Details` como read model de aplicacion dentro del bounded context Learning.
+- Agregados DTOs `LearningPathDetailsDTO` y `LearningPathCompetenceProgressDTO`.
+- Agregado endpoint protegido `GET /api/v1/learning/paths/{path_id}/details`, con autorizacion por propietario o roles `ADMIN`/`TEACHER`.
+- Extendidos repositorios Learning con `find_by_id` y `list_competences_by_path` para componer ruta -> competencia -> progreso sin nueva tabla.
+- Documentado `ADR-015` para exponer detalle de ruta como read model de aplicacion.
+- Integrado `PNL_DASHBOARD_STUDENT` con detalle oficial de ruta para renderizar progreso por competencia sin derivar nombres desde catalogo global.
+- Verificado: backend `pytest` con 69 passed; frontend `npm run build` exitoso.
+
+Commit recomendado: `[LEARNING] Agrega detalle ordenado de ruta`
 
 Estado: COMPLETADO

@@ -9,7 +9,7 @@ export default function UserBadge() {
         <span className="user-badge-name">{user?.full_name ?? 'Usuario'}</span>
         <span className="user-badge-role">{user?.role_code ?? ''}</span>
       </div>
-      <button className="ghost-button user-badge-logout" onClick={logout} title="Cerrar sesion">
+      <button className="ghost-button user-badge-logout" type="button" onClick={logout} title="Cerrar sesion">
         Salir
       </button>
     </div>

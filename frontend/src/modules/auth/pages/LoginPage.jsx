@@ -27,7 +27,14 @@ export default function LoginPage() {
       <section className="auth-card">
         <span className="auth-brand">OLI</span>
         <h1>OpenCode Learning Intelligence</h1>
-        <p className="auth-lead">Inicia sesion para acceder a la plataforma de aprendizaje adaptativo.</p>
+        <p className="auth-lead">Inicia sesion para ver tu ruta, practicar y registrar progreso con evidencia.</p>
+
+        <div className="auth-helper" aria-label="Flujo de aprendizaje OLI">
+          <span>Diagnostico</span>
+          <span>Ruta</span>
+          <span>Practica</span>
+          <span>Progreso</span>
+        </div>
 
         <form onSubmit={handleSubmit} className="auth-form">
           <label>
