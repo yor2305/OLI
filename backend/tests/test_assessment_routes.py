@@ -20,6 +20,7 @@ from app.modules.assessment.presentation.routes import (
     get_answer_evaluation_use_case,
     get_create_exercise_use_case,
     get_evaluate_and_sync_progress_use_case,
+    get_exercise_use_case,
     get_list_exercises_use_case,
     get_list_user_answers_use_case,
     get_submit_student_answer_use_case,
@@ -64,6 +65,21 @@ class FakeListExercisesUseCase:
                 updated_at=NOW,
             )
         ]
+
+
+class FakeGetExerciseUseCase:
+    def execute(self, exercise_id):
+        return ExerciseDTO(
+            id=exercise_id,
+            competence_id=COMPETENCE_ID,
+            title="Ejercicio de variables",
+            instructions="Explica como declarar una variable en Python.",
+            exercise_type=ExerciseType.CONCEPTUAL,
+            difficulty=ExerciseDifficulty.BASIC,
+            status=ExerciseStatus.ACTIVE,
+            created_at=NOW,
+            updated_at=NOW,
+        )
 
 
 class FakeSubmitStudentAnswerUseCase:
@@ -171,6 +187,18 @@ def test_list_exercises_endpoint_returns_items() -> None:
     app.dependency_overrides.clear()
     assert response.status_code == 200
     assert response.json()[0]["title"] == "Ejercicio de variables"
+
+
+def test_get_exercise_endpoint_returns_item() -> None:
+    app.dependency_overrides[get_exercise_use_case] = FakeGetExerciseUseCase
+    override_auth_student()
+    client = TestClient(app)
+
+    response = client.get(f"/api/v1/assessment/exercises/{EXERCISE_ID}", headers=VALID_SESSION_HEADER)
+
+    app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert response.json()["id"] == str(EXERCISE_ID)
 
 
 def test_submit_answer_endpoint_returns_201() -> None:

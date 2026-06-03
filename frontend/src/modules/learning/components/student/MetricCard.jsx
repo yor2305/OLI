@@ -1,4 +1,8 @@
-export default function MetricCard({ label, value, detail }) {
+import { memo } from 'react'
+
+// Componente presentacional puro: solo recibe primitivos.
+// memo evita re-render cuando el dashboard padre actualiza estado no relacionado.
+function MetricCard({ label, value, detail }) {
   return (
     <article className="metric-card">
       <span>{label}</span>
@@ -7,3 +11,5 @@ export default function MetricCard({ label, value, detail }) {
     </article>
   )
 }
+
+export default memo(MetricCard)

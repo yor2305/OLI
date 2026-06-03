@@ -20,7 +20,7 @@ from tests.helpers import override_auth_admin, override_auth_student, VALID_SESS
 
 
 class FakeCreateUserUseCase:
-    def execute(self, dto):
+    def execute(self, dto, *, allow_privileged_roles=True):
         now = datetime(2026, 6, 1, tzinfo=timezone.utc)
         return UserDTO(
             id=UUID("11111111-1111-1111-1111-111111111111"),

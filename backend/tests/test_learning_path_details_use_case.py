@@ -84,6 +84,10 @@ class InMemoryCompetenceRepository:
     def find_by_id(self, competence_id: UUID):
         return next((item for item in self.competences if item.id == competence_id), None)
 
+    def find_by_ids(self, competence_ids):
+        id_set = set(competence_ids)
+        return [item for item in self.competences if item.id in id_set]
+
     def find_by_code(self, code: str):
         return next((item for item in self.competences if item.code == code), None)
 

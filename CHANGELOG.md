@@ -2,6 +2,31 @@
 
 Todos los cambios relevantes de OLI se registraran en este archivo.
 
+## 2026-06-02
+
+### Added
+
+* Auditoría arquitectónica integral en `docs/architecture/OLI_ARCHITECTURE_REVIEW_2026-06-02.md` con plan de 2 días por bloques.
+* ADR-016 (CheckConstraint naming `ck_`), ADR-017 (ownership compartido), ADR-018 (handler global de errores), ADR-019 (code splitting por ruta).
+* Rate limiting con `slowapi` en login/registro y `backend/src/app/shared/rate_limit.py`.
+* Handler global de `OLIApplicationError` con mapeo HTTP y campo `code` estable para clientes/observabilidad.
+* Endpoint `GET /api/v1/assessment/exercises/{exercise_id}` con caso de uso `GetExerciseUseCase`.
+* Infraestructura de pruebas frontend con Vitest + Testing Library (`ErrorBoundary`, `LoadingScreen`, cliente API): 8 tests.
+* `ErrorBoundary` global y `LoadingScreen` reutilizable en frontend.
+* Code splitting por ruta (`React.lazy` + `Suspense`) y `React.StrictMode`.
+* Migración Alembic `20260602_0008` (índice `competence_id` y columna de auditoría).
+
+### Changed
+
+* Registro público restringido: solo crea usuarios con rol `STUDENT`; roles privilegiados requieren autorización.
+* Ownership checks centralizados (`ensure_owner_or_role`) en Identity, Learning y Assessment.
+* CORS restrictivo por métodos/headers configurables.
+* N+1 resuelto en detalle de ruta Learning con `find_by_ids` (batch lookup).
+* `frontend/getExerciseById` consume el endpoint real en vez de filtrar client-side.
+* `React.memo` en `MetricCard` y `AgentSelectionPanel`; `AbortController` con timeout en el cliente API.
+* Errores silenciosos del frontend ahora registran en consola y/o muestran estado controlado.
+* Eliminado dead code frontend (~638 líneas) y `backdrop-filter` para reducir overhead de render.
+
 ## 2026-06-01
 
 ### Added

@@ -1,8 +1,12 @@
-from app.shared.errors import OLIConflictError, OLINotFoundError
+from app.shared.errors import OLIAuthorizationError, OLIConflictError, OLINotFoundError
 
 
 class CompetenceCodeAlreadyExistsError(OLIConflictError):
     """Raised when a competence code is already registered."""
+
+
+class LearningProgressForbiddenError(OLIAuthorizationError):
+    """Raised when a user attempts to update progress they do not own."""
 
 
 class CompetenceNotFoundError(OLINotFoundError):

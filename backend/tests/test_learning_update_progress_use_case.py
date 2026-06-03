@@ -8,6 +8,7 @@ from app.modules.learning.application.commands.update_learning_progress import (
 )
 from app.modules.learning.application.dto.learning_path_dto import UpdateLearningProgressDTO
 from app.modules.learning.application.errors import (
+    LearningProgressForbiddenError,
     LearningProgressNotFoundError,
     LearningProgressTransitionNotAllowedError,
 )
@@ -113,3 +114,36 @@ def test_update_learning_progress_rejects_invalid_transition() -> None:
                 evidence_summary="Intento de dominar sin progreso previo.",
             )
         )
+
+
+def test_update_learning_progress_rejects_non_owner() -> None:
+    use_case = UpdateLearningProgressUseCase(InMemoryProgressRepository(build_progress()))
+
+    with pytest.raises(LearningProgressForbiddenError, match="permiso"):
+        use_case.execute(
+            UpdateLearningProgressDTO(
+                progress_id=UUID("66666666-6666-6666-6666-666666666666"),
+                status=LearningProgressStatus.IN_PROGRESS,
+                evidence_type="MANUAL",
+                evidence_summary="Intento de actualizar progreso de otro usuario.",
+            ),
+            requester_id=UUID("99999999-9999-9999-9999-999999999999"),
+            is_privileged=False,
+        )
+
+
+def test_update_learning_progress_allows_privileged_non_owner() -> None:
+    use_case = UpdateLearningProgressUseCase(InMemoryProgressRepository(build_progress()))
+
+    result = use_case.execute(
+        UpdateLearningProgressDTO(
+            progress_id=UUID("66666666-6666-6666-6666-666666666666"),
+            status=LearningProgressStatus.IN_PROGRESS,
+            evidence_type="MANUAL",
+            evidence_summary="Un docente registra evidencia del estudiante.",
+        ),
+        requester_id=UUID("99999999-9999-9999-9999-999999999999"),
+        is_privileged=True,
+    )
+
+    assert result.status == LearningProgressStatus.IN_PROGRESS

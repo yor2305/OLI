@@ -971,3 +971,26 @@ Descripción:
 Commit recomendado: `[LEARNING] Agrega detalle ordenado de ruta`
 
 Estado: COMPLETADO
+
+---
+
+## Actividad 14
+
+Fecha: 2026-06-02
+
+Área: Backend / Frontend / Seguridad / Rendimiento / QA
+
+Descripción:
+- Ejecutado el plan de 2 dias de `docs/architecture/OLI_ARCHITECTURE_REVIEW_2026-06-02.md` (Bloques 1 a 8) sobre Identity, Learning, Assessment y Frontend.
+- Seguridad: rate limiting con `slowapi` en login/registro, registro publico restringido a rol `STUDENT`, CORS restrictivo configurable, ownership centralizado con `ensure_owner_or_role` en Identity/Learning/Assessment, ownership de `PATCH /learning/progress/{id}` validado en Application Layer.
+- Backend: handler global de `OLIApplicationError` con mapeo HTTP y campo `code`; `CreateUserDTO` frozen dataclass; N+1 de detalle de ruta resuelto con `find_by_ids`.
+- Database: CheckConstraints ORM alineados a prefijo `ck_`, indice `ix_lin_learning_progress_competence_id`, `created_at` en `LIN_LEARNING_PATH_COMPETENCE`, migracion `20260602_0008` y snapshots SQL sincronizados.
+- Assessment: nuevo endpoint `GET /api/v1/assessment/exercises/{exercise_id}` con `GetExerciseUseCase`; frontend `getExerciseById` consume el endpoint real.
+- Frontend: code splitting por ruta (`React.lazy`/`Suspense`), `React.StrictMode`, `ErrorBoundary` global, `LoadingScreen` reutilizable, `AbortController` con timeout en cliente API, `React.memo` en `MetricCard` y `AgentSelectionPanel`, errores silenciosos corregidos, dead code (~638 lineas) y `backdrop-filter` eliminados.
+- QA: infraestructura de pruebas frontend con Vitest + Testing Library (8 tests) y nuevos tests backend de handler global y endpoint de ejercicio.
+- ADR-016 a ADR-019 documentados.
+- Verificado: backend `pytest` con 77 passed; frontend `npm run test` con 8 passed y `npm run build` exitoso con chunks separados por ruta.
+
+Commit recomendado: `[ARCH] Ejecuta plan auditoria seguridad rendimiento y QA`
+
+Estado: COMPLETADO

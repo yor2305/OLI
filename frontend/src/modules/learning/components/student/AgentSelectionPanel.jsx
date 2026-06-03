@@ -16,7 +16,11 @@ const agents = [
   },
 ]
 
-export default function AgentSelectionPanel() {
+import { memo } from 'react'
+
+// Datos estáticos: el panel nunca cambia con el estado del dashboard.
+// memo lo excluye de la cascada de re-renders del hook de datos.
+function AgentSelectionPanel() {
   return (
     <section className="student-panel" id="agentes">
       <div className="panel-heading compact-heading">
@@ -42,3 +46,5 @@ export default function AgentSelectionPanel() {
     </section>
   )
 }
+
+export default memo(AgentSelectionPanel)

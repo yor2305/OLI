@@ -12,7 +12,7 @@ class CompetenceModel(Base):
     __table_args__ = (
         CheckConstraint(
             "level IN ('BASIC', 'INTERMEDIATE', 'ADVANCED')",
-            name="ref_learning_competence_level",
+            name="ck_ref_learning_competence_level",
         ),
         Index("ix_ref_learning_competence_domain", "domain"),
         Index("ix_ref_learning_competence_active", "is_active"),
@@ -38,7 +38,7 @@ class LearningPathModel(Base):
     __table_args__ = (
         CheckConstraint(
             "status IN ('ACTIVE', 'COMPLETED', 'PAUSED')",
-            name="lin_learning_path_status",
+            name="ck_lin_learning_path_status",
         ),
         Index("ix_lin_learning_path_user_id", "user_id"),
         Index("ix_lin_learning_path_status", "status"),
@@ -70,6 +70,7 @@ class LearningPathCompetenceModel(Base):
     path_id: Mapped[UUID] = mapped_column(ForeignKey("LIN_LEARNING_PATH.id", name="fk_lin_learning_path_competence_path_id_lin_learning_path"))
     competence_id: Mapped[UUID] = mapped_column(ForeignKey("REF_LEARNING_COMPETENCE.id", name="fk_lpc_competence_id_ref_learning_competence"))
     sequence_order: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class LearningProgressModel(Base):
@@ -77,11 +78,12 @@ class LearningProgressModel(Base):
     __table_args__ = (
         CheckConstraint(
             "status IN ('NOT_STARTED', 'IN_PROGRESS', 'IN_REINFORCEMENT', 'MASTERED')",
-            name="lin_learning_progress_status",
+            name="ck_lin_learning_progress_status",
         ),
         UniqueConstraint("path_id", "competence_id", name="uq_lin_learning_progress_path_competence"),
         Index("ix_lin_learning_progress_user_id", "user_id"),
         Index("ix_lin_learning_progress_path_id", "path_id"),
+        Index("ix_lin_learning_progress_competence_id", "competence_id"),
         Index("ix_lin_learning_progress_status", "status"),
     )
 
@@ -104,11 +106,11 @@ class LearningProgressEvidenceModel(Base):
     __table_args__ = (
         CheckConstraint(
             "previous_status IN ('NOT_STARTED', 'IN_PROGRESS', 'IN_REINFORCEMENT', 'MASTERED')",
-            name="his_learning_progress_evidence_previous_status",
+            name="ck_his_learning_progress_evidence_previous_status",
         ),
         CheckConstraint(
             "new_status IN ('NOT_STARTED', 'IN_PROGRESS', 'IN_REINFORCEMENT', 'MASTERED')",
-            name="his_learning_progress_evidence_new_status",
+            name="ck_his_learning_progress_evidence_new_status",
         ),
         Index("ix_his_learning_progress_evidence_progress_id", "progress_id"),
         Index("ix_his_learning_progress_evidence_created_at", "created_at"),

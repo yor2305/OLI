@@ -41,7 +41,9 @@ export function AuthProvider({ children }) {
   function logout() {
     const sid = getStoredSessionId()
     if (sid) {
-      endSession(sid).catch(() => {})
+      endSession(sid).catch((endError) => {
+        console.error('AuthContext: error al cerrar sesión en backend', endError)
+      })
     }
     setStoredSessionId(null)
     setSession(null)

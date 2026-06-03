@@ -22,6 +22,8 @@ export class ApiError extends Error {
   }
 }
 
+const DEFAULT_TIMEOUT_MS = 15000
+
 export async function api(path, options = {}) {
   const headers = { 'Content-Type': 'application/json' }
   const sessionId = getStoredSessionId()
@@ -29,16 +31,32 @@ export async function api(path, options = {}) {
     headers['X-Session-Id'] = sessionId
   }
 
-  const response = await fetch(`${appConfig.apiBaseUrl}${path}`, {
-    headers: { ...headers, ...(options.headers ?? {}) },
-    ...options,
-  })
+  // Timeout controlado: evita que la UI quede colgada si el backend no responde.
+  // Respeta un signal externo si el llamador ya provee uno.
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS)
+  const { timeoutMs: _timeoutMs, signal: externalSignal, ...fetchOptions } = options
 
-  const payload = await response.json().catch(() => null)
+  try {
+    const response = await fetch(`${appConfig.apiBaseUrl}${path}`, {
+      ...fetchOptions,
+      headers: { ...headers, ...(options.headers ?? {}) },
+      signal: externalSignal ?? controller.signal,
+    })
 
-  if (!response.ok) {
-    throw new ApiError(response.status, payload?.detail ?? response.statusText)
+    const payload = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      throw new ApiError(response.status, payload?.detail ?? response.statusText)
+    }
+
+    return payload
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new ApiError(0, 'La solicitud tardó demasiado. Intenta nuevamente.')
+    }
+    throw error
+  } finally {
+    clearTimeout(timeoutId)
   }
-
-  return payload
 }

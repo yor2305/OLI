@@ -11,6 +11,9 @@ from app.modules.identity.infrastructure.persistence.repositories import (
 )
 from app.shared.db.session import get_db_session
 
+# Roles con privilegio de supervisión sobre recursos de otros usuarios.
+PRIVILEGED_ROLES: tuple[str, ...] = ("ADMIN", "TEACHER")
+
 
 class AuthenticatedUser:
     def __init__(self, user: User, role_code: str) -> None:
@@ -86,3 +89,20 @@ def require_role(*allowed_roles: str):
             )
         return current_user
     return _role_checker
+
+
+def ensure_owner_or_role(
+    current_user: AuthenticatedUser,
+    owner_id: UUID,
+    *,
+    allowed_roles: tuple[str, ...] = PRIVILEGED_ROLES,
+    detail: str = "No tienes permiso para acceder a este recurso",
+) -> None:
+    """Autoriza acceso si el usuario es dueño del recurso o tiene un rol privilegiado.
+
+    Centraliza la verificación de ownership que antes estaba duplicada en cada
+    endpoint, permitiendo cubrir tanto path params como ownership verificado
+    después de cargar el recurso (ej. detalle de ruta).
+    """
+    if current_user.role_code not in allowed_roles and current_user.id != owner_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)

@@ -1,59 +1,55 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
-import AdminDashboard from '../modules/admin/pages/AdminDashboard.jsx'
-import LoginPage from '../modules/auth/pages/LoginPage.jsx'
-import StudentDashboard from '../modules/learning/pages/StudentDashboard.jsx'
 import { useAuth } from '../shared/auth/AuthContext.jsx'
+import LoadingScreen from '../shared/components/LoadingScreen.jsx'
 
-function LoadingScreen() {
-  return (
-    <main className="auth-shell">
-      <section className="auth-card" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
-        <span className="auth-brand">OLI</span>
-        <p style={{ marginTop: '1rem', opacity: 0.7 }}>Verificando sesion...</p>
-      </section>
-    </main>
-  )
-}
+// Code splitting por ruta: cada dashboard se carga solo cuando se visita,
+// evitando enviar el código de admin a estudiantes y viceversa.
+const AdminDashboard = lazy(() => import('../modules/admin/pages/AdminDashboard.jsx'))
+const LoginPage = lazy(() => import('../modules/auth/pages/LoginPage.jsx'))
+const StudentDashboard = lazy(() => import('../modules/learning/pages/StudentDashboard.jsx'))
 
 function RequireAuth({ children }) {
   const { session, loading } = useAuth()
-  if (loading) return <LoadingScreen />
+  if (loading) return <LoadingScreen message="Verificando sesión..." />
   if (!session) return <Navigate to="/login" replace />
   return children
 }
 
 function RequireRole({ allowedRoles, children }) {
   const { user, loading } = useAuth()
-  if (loading) return <LoadingScreen />
+  if (loading) return <LoadingScreen message="Verificando permisos..." />
   if (!allowedRoles.includes(user?.role_code)) return <Navigate to="/student" replace />
   return children
 }
 
 function PublicOnly({ children }) {
   const { session, loading } = useAuth()
-  if (loading) return <LoadingScreen />
+  if (loading) return <LoadingScreen message="Verificando sesión..." />
   if (session) return <Navigate to="/student" replace />
   return children
 }
 
 export default function AppRouter() {
   return (
-    <Routes>
-      <Route path="/" element={<Navigate to="/student" replace />} />
-      <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
-      <Route path="/student" element={<RequireAuth><StudentDashboard /></RequireAuth>} />
-      <Route
-        path="/admin"
-        element={(
-          <RequireAuth>
-            <RequireRole allowedRoles={['ADMIN', 'TEACHER']}>
-              <AdminDashboard />
-            </RequireRole>
-          </RequireAuth>
-        )}
-      />
-      <Route path="*" element={<Navigate to="/student" replace />} />
-    </Routes>
+    <Suspense fallback={<LoadingScreen message="Cargando módulo..." />}>
+      <Routes>
+        <Route path="/" element={<Navigate to="/student" replace />} />
+        <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
+        <Route path="/student" element={<RequireAuth><StudentDashboard /></RequireAuth>} />
+        <Route
+          path="/admin"
+          element={(
+            <RequireAuth>
+              <RequireRole allowedRoles={['ADMIN', 'TEACHER']}>
+                <AdminDashboard />
+              </RequireRole>
+            </RequireAuth>
+          )}
+        />
+        <Route path="*" element={<Navigate to="/student" replace />} />
+      </Routes>
+    </Suspense>
   )
 }

@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS "LIN_IDENTITY_USER" (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT ck_lin_identity_user_status CHECK (status IN ('ACTIVE', 'INACTIVE', 'BLOCKED')),
-    CONSTRAINT fk_lin_identity_user_role FOREIGN KEY (role_id) REFERENCES "REF_IDENTITY_ROLE" (id)
+    CONSTRAINT fk_lin_identity_user_role_id_ref_identity_role FOREIGN KEY (role_id) REFERENCES "REF_IDENTITY_ROLE" (id)
 );
 
 CREATE INDEX IF NOT EXISTS ix_lin_identity_user_role_id ON "LIN_IDENTITY_USER" (role_id);
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS "HIS_IDENTITY_SESSION" (
     ended_at TIMESTAMPTZ,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT ck_his_identity_session_ended_after_started CHECK (ended_at IS NULL OR ended_at >= started_at),
-    CONSTRAINT fk_his_identity_session_user FOREIGN KEY (user_id) REFERENCES "LIN_IDENTITY_USER" (id)
+    CONSTRAINT fk_his_identity_session_user_id_lin_identity_user FOREIGN KEY (user_id) REFERENCES "LIN_IDENTITY_USER" (id)
 );
 
 CREATE INDEX IF NOT EXISTS ix_his_identity_session_user_active ON "HIS_IDENTITY_SESSION" (user_id, is_active);

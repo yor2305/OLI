@@ -5,12 +5,12 @@ from uuid import UUID
 from app.modules.identity.domain.entities import User, UserStatus
 
 
+@dataclass(frozen=True)
 class CreateUserDTO:
-    def __init__(self, full_name: str, email: str, password: str, role_id: UUID) -> None:
-        self.full_name = full_name
-        self.email = email
-        self.password = password
-        self.role_id = role_id
+    full_name: str
+    email: str
+    password: str
+    role_id: UUID
 
 
 @dataclass(frozen=True)

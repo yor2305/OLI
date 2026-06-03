@@ -77,7 +77,8 @@ export default function AssessmentPanel({ userId, competences }) {
               try {
                 const evalResult = await getAnswerEvaluation(a.id)
                 return { answerId: a.id, evaluation: evalResult }
-              } catch {
+              } catch (evalError) {
+                console.error('AssessmentPanel: error al cargar evaluacion', evalError)
                 return null
               }
             })
@@ -90,8 +91,8 @@ export default function AssessmentPanel({ userId, competences }) {
             setEvaluationsByAnswer(map)
           }
         }
-      } catch {
-        // answers may not be available without auth
+      } catch (loadError) {
+        console.error('AssessmentPanel: error al cargar respuestas', loadError)
       }
     }
 

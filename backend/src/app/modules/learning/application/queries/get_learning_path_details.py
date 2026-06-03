@@ -36,10 +36,17 @@ class GetLearningPathDetailsUseCase:
             item.competence_id: item
             for item in self._progress_repository.list_by_path(path_id)
         }
+        # Carga en lote para evitar N+1: una sola consulta por todas las competencias.
+        competence_by_id = {
+            competence.id: competence
+            for competence in self._competence_repository.find_by_ids(
+                [item.competence_id for item in path_competences]
+            )
+        }
 
         competence_details: list[LearningPathCompetenceProgressDTO] = []
         for path_competence in path_competences:
-            competence = self._competence_repository.find_by_id(path_competence.competence_id)
+            competence = competence_by_id.get(path_competence.competence_id)
             if competence is None:
                 continue
             progress = progress_by_competence.get(path_competence.competence_id)

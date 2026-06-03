@@ -1,4 +1,9 @@
-from app.shared.errors import OLIAuthenticationError, OLIConflictError, OLINotFoundError
+from app.shared.errors import (
+    OLIAuthenticationError,
+    OLIAuthorizationError,
+    OLIConflictError,
+    OLINotFoundError,
+)
 
 
 class DuplicateEmailError(OLIConflictError):
@@ -13,8 +18,12 @@ class InvalidCredentialsError(OLIAuthenticationError):
     """Raised when the login credentials are invalid."""
 
 
-class InactiveUserError(OLIAuthenticationError):
-    """Raised when a non-active user tries to authenticate."""
+class InactiveUserError(OLIAuthorizationError):
+    """Raised when a non-active user tries to authenticate (credentials valid, access denied)."""
+
+
+class UserRegistrationRoleError(OLIAuthorizationError):
+    """Raised when self-registration attempts to assign a privileged role."""
 
 
 class SessionNotFoundError(OLINotFoundError):

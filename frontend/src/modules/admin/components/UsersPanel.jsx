@@ -7,21 +7,42 @@ export default function UsersPanel({ roles }) {
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
 
+  const [error, setError] = useState('')
+
   useEffect(() => {
-    getUsers().then(setUsers).catch(() => {}).finally(() => setLoading(false))
+    getUsers()
+      .then(setUsers)
+      .catch((loadError) => {
+        console.error('UsersPanel: error al cargar usuarios', loadError)
+        setError('No se pudieron cargar los usuarios.')
+      })
+      .finally(() => setLoading(false))
   }, [])
 
   async function handleStatusChange(userId, nextStatus) {
+    const previous = users
+    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, status: nextStatus } : u)))
     try {
       await updateUserStatus(userId, nextStatus)
-      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, status: nextStatus } : u)))
-    } catch { /* ignore */ }
+    } catch (updateError) {
+      console.error('UsersPanel: error al actualizar estado', updateError)
+      setUsers(previous)
+      setError('No se pudo actualizar el estado del usuario.')
+    }
   }
 
   function roleNameFor(user) {
     return roles.find((role) => role.id === user.role_id)?.name ?? user.role_id
   }
 
+  if (loading) return null
+  if (error && !users.length) {
+    return (
+      <article className="panel-card panel-span-2">
+        <p className="alert error">{error}</p>
+      </article>
+    )
+  }
   if (!users.length) return null
 
   return (

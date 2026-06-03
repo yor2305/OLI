@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @theme {
   --color-oli-primary: #2563eb;
@@ -53,7 +53,6 @@ body {
   border-radius: 30px;
   background: rgba(255, 255, 255, 0.82);
   box-shadow: 0 22px 70px rgba(61, 79, 102, 0.14);
-  backdrop-filter: blur(18px);
 }
 
 .brand-mark {
@@ -919,7 +918,6 @@ th {
   border-radius: 34px;
   background: rgba(255, 255, 255, 0.88);
   box-shadow: 0 24px 80px rgba(61, 79, 102, 0.14);
-  backdrop-filter: blur(18px);
 }
 
 .auth-brand {
@@ -1211,7 +1209,6 @@ body {
   border: 1px solid var(--oli-line);
   background: var(--oli-card);
   box-shadow: 0 24px 70px rgba(38, 56, 84, 0.10);
-  backdrop-filter: blur(18px);
 }
 
 .student-sidebar {
@@ -2014,7 +2011,6 @@ td {
     border-radius: 22px;
     background: rgba(255, 255, 255, 0.94);
     box-shadow: 0 18px 50px rgba(30, 41, 59, 0.14);
-    backdrop-filter: blur(16px);
   }
 
   .student-nav a {
@@ -2068,5 +2064,80 @@ td {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* Estados globales: carga y error */
+.loading-screen,
+.error-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background: #f4f7fb;
+}
+
+.loading-screen__card,
+.error-boundary__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 2rem;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(45, 75, 110, 0.1);
+  box-shadow: 0 18px 50px rgba(61, 79, 102, 0.12);
+  text-align: center;
+  max-width: 420px;
+}
+
+.loading-screen__brand,
+.error-boundary__brand {
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #2563eb;
+}
+
+.loading-screen__spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid rgba(37, 99, 235, 0.2);
+  border-top-color: #2563eb;
+  animation: oli-spin 0.8s linear infinite;
+}
+
+.loading-screen__text,
+.error-boundary__text {
+  color: #4b5a6b;
+  margin: 0;
+}
+
+.error-boundary__title {
+  margin: 0;
+  font-size: 1.4rem;
+  color: #1f2937;
+}
+
+.error-boundary__button {
+  margin-top: 0.5rem;
+  padding: 0.65rem 1.4rem;
+  border: none;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.error-boundary__button:hover {
+  background: #1d4ed8;
+}
+
+@keyframes oli-spin {
+  to {
+    transform: rotate(360deg);
   }
 }

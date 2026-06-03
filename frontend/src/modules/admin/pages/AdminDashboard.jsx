@@ -24,7 +24,10 @@ export default function AdminDashboard() {
         setHealth(h)
         setCompetences(c)
         setRoles(r)
-      } catch { /* ignore */ }
+      } catch (loadError) {
+        setHealth({ status: 'unavailable' })
+        console.error('AdminDashboard: error al cargar datos iniciales', loadError)
+      }
     }
     load()
   }, [])

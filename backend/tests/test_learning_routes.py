@@ -208,7 +208,7 @@ class FakeGetLearningNextStepRecommendationUseCase:
 
 
 class FakeUpdateLearningProgressUseCase:
-    def execute(self, dto):
+    def execute(self, dto, *, requester_id=None, is_privileged=False):
         now = datetime(2026, 6, 1, tzinfo=timezone.utc)
         return LearningProgressDTO(
             id=dto.progress_id,
@@ -296,6 +296,26 @@ def test_create_learning_path_endpoint_returns_201() -> None:
     app.dependency_overrides.clear()
     assert response.status_code == 201
     assert response.json()["status"] == "ACTIVE"
+
+
+def test_create_learning_path_endpoint_forbids_other_user() -> None:
+    app.dependency_overrides[get_create_learning_path_use_case] = FakeCreateLearningPathUseCase
+    override_auth_student()
+    client = TestClient(app)
+
+    response = client.post(
+        "/api/v1/learning/paths",
+        json={
+            "user_id": "33333333-3333-3333-3333-333333333333",
+            "title": "Ruta para otro usuario",
+            "objective": "Intentar crear ruta de otro estudiante.",
+            "competence_ids": ["44444444-4444-4444-4444-444444444444"],
+        },
+        headers=VALID_SESSION_HEADER,
+    )
+
+    app.dependency_overrides.clear()
+    assert response.status_code == 403
 
 
 def test_create_learning_path_endpoint_validates_payload() -> None:

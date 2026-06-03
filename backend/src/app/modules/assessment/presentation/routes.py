@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.modules.assessment.application.commands.create_exercise import CreateExerciseUseCase
@@ -19,16 +19,10 @@ from app.modules.assessment.application.dto.assessment_dto import (
     StudentAnswerDTO,
     SubmitStudentAnswerDTO,
 )
-from app.modules.assessment.application.errors import (
-    AssessmentCompetenceNotFoundError,
-    EvaluationResultAlreadyExistsError,
-    EvaluationScoreInvalidError,
-    ExerciseNotFoundError,
-    StudentAnswerNotFoundError,
-)
 from app.modules.assessment.application.queries.get_answer_evaluation import (
     GetAnswerEvaluationUseCase,
 )
+from app.modules.assessment.application.queries.get_exercise import GetExerciseUseCase
 from app.modules.assessment.application.queries.list_exercises import ListExercisesUseCase
 from app.modules.assessment.application.queries.list_user_answers import ListUserAnswersUseCase
 from app.modules.assessment.infrastructure.persistence.repositories import (
@@ -53,7 +47,12 @@ from app.modules.learning.infrastructure.persistence.repositories import (
     SqlAlchemyCompetenceRepository,
     SqlAlchemyLearningProgressRepository,
 )
-from app.shared.authorization import AuthenticatedUser, get_current_user, require_role
+from app.shared.authorization import (
+    AuthenticatedUser,
+    ensure_owner_or_role,
+    get_current_user,
+    require_role,
+)
 from app.shared.db.session import get_db_session
 
 router = APIRouter(prefix="/assessment", tags=["assessment"])
@@ -68,6 +67,10 @@ def get_create_exercise_use_case(session: Session = Depends(get_db_session)) -> 
 
 def get_list_exercises_use_case(session: Session = Depends(get_db_session)) -> ListExercisesUseCase:
     return ListExercisesUseCase(SqlAlchemyExerciseRepository(session))
+
+
+def get_exercise_use_case(session: Session = Depends(get_db_session)) -> GetExerciseUseCase:
+    return GetExerciseUseCase(SqlAlchemyExerciseRepository(session))
 
 
 def get_submit_student_answer_use_case(
@@ -117,10 +120,7 @@ def create_exercise(
         exercise_type=request.exercise_type,
         difficulty=request.difficulty,
     )
-    try:
-        return use_case.execute(dto)
-    except AssessmentCompetenceNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    return use_case.execute(dto)
 
 
 @router.get("/exercises", response_model=list[ExerciseResponse])
@@ -146,23 +146,32 @@ def list_exercises(
     )
 
 
+@router.get("/exercises/{exercise_id}", response_model=ExerciseResponse)
+def get_exercise(
+    exercise_id: UUID,
+    use_case: GetExerciseUseCase = Depends(get_exercise_use_case),
+    _: AuthenticatedUser = Depends(get_current_user),
+) -> ExerciseDTO:
+    return use_case.execute(exercise_id)
+
+
 @router.post("/answers", response_model=StudentAnswerResponse, status_code=status.HTTP_201_CREATED)
 def submit_student_answer(
     request: SubmitStudentAnswerRequest,
     use_case: SubmitStudentAnswerUseCase = Depends(get_submit_student_answer_use_case),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> StudentAnswerDTO:
-    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != request.user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No puedes enviar respuestas en nombre de otro usuario")
+    ensure_owner_or_role(
+        current_user,
+        request.user_id,
+        detail="No puedes enviar respuestas en nombre de otro usuario",
+    )
     dto = SubmitStudentAnswerDTO(
         exercise_id=request.exercise_id,
         user_id=request.user_id,
         answer_text=request.answer_text,
     )
-    try:
-        return use_case.execute(dto)
-    except ExerciseNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    return use_case.execute(dto)
 
 
 @router.get("/users/{user_id}/answers", response_model=list[StudentAnswerResponse])
@@ -171,8 +180,7 @@ def list_user_answers(
     use_case: ListUserAnswersUseCase = Depends(get_list_user_answers_use_case),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> Sequence[StudentAnswerDTO]:
-    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver estas respuestas")
+    ensure_owner_or_role(current_user, user_id, detail="No tienes permiso para ver estas respuestas")
     return use_case.execute(user_id)
 
 
@@ -188,14 +196,7 @@ def evaluate_student_answer(
         level=request.level,
         feedback_summary=request.feedback_summary,
     )
-    try:
-        return use_case.execute(dto)
-    except StudentAnswerNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except EvaluationResultAlreadyExistsError as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
-    except EvaluationScoreInvalidError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+    return use_case.execute(dto)
 
 
 @router.get("/answers/{answer_id}/evaluation", response_model=EvaluationResultResponse)
@@ -204,7 +205,4 @@ def get_answer_evaluation(
     use_case: GetAnswerEvaluationUseCase = Depends(get_answer_evaluation_use_case),
     _: AuthenticatedUser = Depends(get_current_user),
 ) -> EvaluationResultDTO:
-    try:
-        return use_case.execute(answer_id)
-    except StudentAnswerNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    return use_case.execute(answer_id)

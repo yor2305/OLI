@@ -12,15 +12,15 @@ class AssessmentExerciseModel(Base):
     __table_args__ = (
         CheckConstraint(
             "exercise_type IN ('CONCEPTUAL', 'PRACTICAL', 'CODE', 'CASE_STUDY')",
-            name="lin_assessment_exercise_type",
+            name="ck_lin_assessment_exercise_type",
         ),
         CheckConstraint(
             "difficulty IN ('BASIC', 'INTERMEDIATE', 'ADVANCED')",
-            name="lin_assessment_exercise_difficulty",
+            name="ck_lin_assessment_exercise_difficulty",
         ),
         CheckConstraint(
             "status IN ('ACTIVE', 'ARCHIVED')",
-            name="lin_assessment_exercise_status",
+            name="ck_lin_assessment_exercise_status",
         ),
         Index("ix_lin_assessment_exercise_competence_id", "competence_id"),
         Index("ix_lin_assessment_exercise_status", "status"),
@@ -46,7 +46,7 @@ class StudentAnswerModel(Base):
     __table_args__ = (
         CheckConstraint(
             "status IN ('SUBMITTED', 'EVALUATED')",
-            name="lin_assessment_student_answer_status",
+            name="ck_lin_assessment_student_answer_status",
         ),
         Index("ix_lin_assessment_student_answer_user_id", "user_id"),
         Index("ix_lin_assessment_student_answer_exercise_id", "exercise_id"),
@@ -69,10 +69,10 @@ class StudentAnswerModel(Base):
 class EvaluationResultModel(Base):
     __tablename__ = "LIN_ASSESSMENT_EVALUATION_RESULT"
     __table_args__ = (
-        CheckConstraint("score >= 0 AND score <= 100", name="lin_assessment_evaluation_result_score"),
+        CheckConstraint("score >= 0 AND score <= 100", name="ck_lin_assessment_evaluation_result_score"),
         CheckConstraint(
             "level IN ('NEEDS_REINFORCEMENT', 'IN_PROGRESS', 'MASTERED')",
-            name="lin_assessment_evaluation_result_level",
+            name="ck_lin_assessment_evaluation_result_level",
         ),
         UniqueConstraint("answer_id", name="uq_lin_assessment_evaluation_result_answer"),
         Index("ix_lin_assessment_evaluation_result_answer_id", "answer_id"),

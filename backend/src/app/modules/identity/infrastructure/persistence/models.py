@@ -29,7 +29,7 @@ class RoleModel(Base):
 class UserModel(Base):
     __tablename__ = "LIN_IDENTITY_USER"
     __table_args__ = (
-        CheckConstraint("status IN ('ACTIVE', 'INACTIVE', 'BLOCKED')", name="lin_identity_user_status"),
+        CheckConstraint("status IN ('ACTIVE', 'INACTIVE', 'BLOCKED')", name="ck_lin_identity_user_status"),
         Index("ix_lin_identity_user_role_id", "role_id"),
         Index("ix_lin_identity_user_status", "status"),
     )
@@ -47,7 +47,7 @@ class UserModel(Base):
 class SessionModel(Base):
     __tablename__ = "HIS_IDENTITY_SESSION"
     __table_args__ = (
-        CheckConstraint("ended_at IS NULL OR ended_at >= started_at", name="his_identity_session_ended_after_started"),
+        CheckConstraint("ended_at IS NULL OR ended_at >= started_at", name="ck_his_identity_session_ended_after_started"),
         Index("ix_his_identity_session_user_active", "user_id", "is_active"),
     )
 

@@ -5,9 +5,7 @@ export function getExercises(competenceId) {
 }
 
 export function getExerciseById(exerciseId) {
-  return api(`/assessment/exercises?offset=0&limit=1&active_only=false`).then(
-    (list) => list.find((e) => e.id === exerciseId) ?? null
-  )
+  return api(`/assessment/exercises/${exerciseId}`)
 }
 
 export function createExercise(payload) {

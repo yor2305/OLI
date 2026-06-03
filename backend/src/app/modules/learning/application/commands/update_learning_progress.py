@@ -1,8 +1,11 @@
+from uuid import UUID
+
 from app.modules.learning.application.dto.learning_path_dto import (
     LearningProgressDTO,
     UpdateLearningProgressDTO,
 )
 from app.modules.learning.application.errors import (
+    LearningProgressForbiddenError,
     LearningProgressNotFoundError,
     LearningProgressTransitionNotAllowedError,
 )
@@ -15,10 +18,21 @@ class UpdateLearningProgressUseCase:
     def __init__(self, progress_repository: LearningProgressRepository) -> None:
         self._progress_repository = progress_repository
 
-    def execute(self, dto: UpdateLearningProgressDTO) -> LearningProgressDTO:
+    def execute(
+        self,
+        dto: UpdateLearningProgressDTO,
+        *,
+        requester_id: UUID | None = None,
+        is_privileged: bool = False,
+    ) -> LearningProgressDTO:
         current = self._progress_repository.find_by_id(dto.progress_id)
         if current is None:
             raise LearningProgressNotFoundError(f"Progreso no encontrado: {dto.progress_id}")
+
+        if requester_id is not None and not is_privileged and current.user_id != requester_id:
+            raise LearningProgressForbiddenError(
+                "No tienes permiso para actualizar este progreso"
+            )
 
         try:
             updated_progress = current.transition_to(dto.status)

@@ -5,7 +5,11 @@ import pytest
 
 from app.modules.identity.application.commands.create_user import CreateUserUseCase
 from app.modules.identity.application.dto.user_dto import CreateUserDTO
-from app.modules.identity.application.errors import DuplicateEmailError, RoleNotFoundError
+from app.modules.identity.application.errors import (
+    DuplicateEmailError,
+    RoleNotFoundError,
+    UserRegistrationRoleError,
+)
 from app.modules.identity.domain.entities import Role
 from app.modules.identity.domain.entities import User, UserStatus
 
@@ -72,6 +76,16 @@ def build_role() -> Role:
     )
 
 
+def build_admin_role() -> Role:
+    return Role(
+        id=UUID("00000000-0000-0000-0000-000000000003"),
+        code="ADMIN",
+        name="Administrador",
+        description="Rol administrador",
+        created_at=datetime.now(timezone.utc),
+    )
+
+
 def test_create_user_hashes_password_and_returns_user_dto() -> None:
     repository = InMemoryUserRepository()
     role_repository = InMemoryRoleRepository([build_role()])
@@ -124,3 +138,35 @@ def test_create_user_rejects_unknown_role() -> None:
 
     with pytest.raises(RoleNotFoundError, match="Rol no encontrado"):
         use_case.execute(dto)
+
+
+def test_self_registration_rejects_privileged_role() -> None:
+    repository = InMemoryUserRepository()
+    role_repository = InMemoryRoleRepository([build_admin_role()])
+    use_case = CreateUserUseCase(repository, role_repository)
+
+    dto = CreateUserDTO(
+        full_name="Mallory",
+        email="mallory@example.com",
+        password="s3cret12",
+        role_id=UUID("00000000-0000-0000-0000-000000000003"),
+    )
+
+    with pytest.raises(UserRegistrationRoleError, match="estudiante"):
+        use_case.execute(dto, allow_privileged_roles=False)
+
+
+def test_privileged_creation_allows_admin_role() -> None:
+    repository = InMemoryUserRepository()
+    role_repository = InMemoryRoleRepository([build_admin_role()])
+    use_case = CreateUserUseCase(repository, role_repository)
+
+    dto = CreateUserDTO(
+        full_name="Admin",
+        email="admin@example.com",
+        password="s3cret12",
+        role_id=UUID("00000000-0000-0000-0000-000000000003"),
+    )
+
+    result = use_case.execute(dto, allow_privileged_roles=True)
+    assert result.email == "admin@example.com"

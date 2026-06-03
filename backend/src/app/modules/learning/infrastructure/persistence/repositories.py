@@ -62,6 +62,14 @@ class SqlAlchemyCompetenceRepository(CompetenceRepository):
         model = self._session.get(CompetenceModel, competence_id)
         return self._to_entity(model) if model else None
 
+    def find_by_ids(self, competence_ids: Sequence[UUID]) -> Sequence[Competence]:
+        if not competence_ids:
+            return []
+        models = self._session.scalars(
+            select(CompetenceModel).where(CompetenceModel.id.in_(list(competence_ids)))
+        ).all()
+        return [self._to_entity(model) for model in models]
+
     def find_by_code(self, code: str) -> Competence | None:
         model = self._session.scalar(select(CompetenceModel).where(CompetenceModel.code == code))
         return self._to_entity(model) if model else None

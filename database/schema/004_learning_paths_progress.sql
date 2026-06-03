@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS "LIN_LEARNING_PATH_COMPETENCE" (
     path_id UUID NOT NULL,
     competence_id UUID NOT NULL,
     sequence_order INTEGER NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_lin_learning_path_competence_path_id_lin_learning_path FOREIGN KEY (path_id) REFERENCES "LIN_LEARNING_PATH" (id),
     CONSTRAINT fk_lpc_competence_id_ref_learning_competence FOREIGN KEY (competence_id) REFERENCES "REF_LEARNING_COMPETENCE" (id),
     CONSTRAINT uq_lin_learning_path_competence_path_competence UNIQUE (path_id, competence_id),
@@ -45,4 +46,5 @@ CREATE TABLE IF NOT EXISTS "LIN_LEARNING_PROGRESS" (
 
 CREATE INDEX IF NOT EXISTS ix_lin_learning_progress_user_id ON "LIN_LEARNING_PROGRESS" (user_id);
 CREATE INDEX IF NOT EXISTS ix_lin_learning_progress_path_id ON "LIN_LEARNING_PROGRESS" (path_id);
+CREATE INDEX IF NOT EXISTS ix_lin_learning_progress_competence_id ON "LIN_LEARNING_PROGRESS" (competence_id);
 CREATE INDEX IF NOT EXISTS ix_lin_learning_progress_status ON "LIN_LEARNING_PROGRESS" (status);

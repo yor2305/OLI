@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.modules.learning.application.commands.create_competence import CreateCompetenceUseCase
@@ -23,13 +23,6 @@ from app.modules.learning.application.dto.learning_path_dto import (
 from app.modules.learning.application.dto.diagnostic_dto import LearningDiagnosticSummaryDTO
 from app.modules.learning.application.dto.recommendation_dto import (
     LearningNextStepRecommendationDTO,
-)
-from app.modules.learning.application.errors import (
-    CompetenceCodeAlreadyExistsError,
-    CompetenceNotFoundError,
-    LearningPathNotFoundError,
-    LearningProgressNotFoundError,
-    LearningProgressTransitionNotAllowedError,
 )
 from app.modules.learning.application.queries.list_competences import ListCompetencesUseCase
 from app.modules.learning.application.queries.get_learning_diagnostic_summary import (
@@ -64,7 +57,13 @@ from app.modules.learning.presentation.schemas import (
     ListCompetencesQuery,
     UpdateLearningProgressRequest,
 )
-from app.shared.authorization import AuthenticatedUser, get_current_user, require_role
+from app.shared.authorization import (
+    PRIVILEGED_ROLES,
+    AuthenticatedUser,
+    ensure_owner_or_role,
+    get_current_user,
+    require_role,
+)
 from app.shared.db.session import get_db_session
 
 router = APIRouter(prefix="/learning", tags=["learning"])
@@ -156,10 +155,7 @@ def create_competence(
         domain=request.domain,
         level=request.level,
     )
-    try:
-        return use_case.execute(dto)
-    except CompetenceCodeAlreadyExistsError as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+    return use_case.execute(dto)
 
 
 @router.get("/competences", response_model=list[CompetenceResponse])
@@ -189,18 +185,20 @@ def list_competences(
 def create_learning_path(
     request: CreateLearningPathRequest,
     use_case: CreateLearningPathUseCase = Depends(get_create_learning_path_use_case),
-    _: AuthenticatedUser = Depends(get_current_user),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> LearningPathDTO:
+    ensure_owner_or_role(
+        current_user,
+        request.user_id,
+        detail="No puedes crear rutas para otro usuario",
+    )
     dto = CreateLearningPathDTO(
         user_id=request.user_id,
         title=request.title,
         objective=request.objective,
         competence_ids=request.competence_ids,
     )
-    try:
-        return use_case.execute(dto)
-    except CompetenceNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    return use_case.execute(dto)
 
 
 @router.get("/users/{user_id}/paths", response_model=list[LearningPathResponse])
@@ -209,8 +207,7 @@ def list_learning_paths_by_user(
     use_case: ListLearningPathsByUserUseCase = Depends(get_list_learning_paths_by_user_use_case),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> Sequence[LearningPathDTO]:
-    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver estas rutas")
+    ensure_owner_or_role(current_user, user_id, detail="No tienes permiso para ver estas rutas")
     return use_case.execute(user_id)
 
 
@@ -223,8 +220,7 @@ def get_learning_diagnostic_summary(
     use_case: GetLearningDiagnosticSummaryUseCase = Depends(get_learning_diagnostic_summary_use_case),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> LearningDiagnosticSummaryDTO:
-    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver este diagnostico")
+    ensure_owner_or_role(current_user, user_id, detail="No tienes permiso para ver este diagnostico")
     return use_case.execute(user_id)
 
 
@@ -237,8 +233,7 @@ def get_learning_next_step_recommendation(
     use_case: GetLearningNextStepRecommendationUseCase = Depends(get_learning_next_step_recommendation_use_case),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> LearningNextStepRecommendationDTO:
-    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver esta recomendacion")
+    ensure_owner_or_role(current_user, user_id, detail="No tienes permiso para ver esta recomendacion")
     return use_case.execute(user_id)
 
 
@@ -257,12 +252,12 @@ def get_learning_path_details(
     use_case: GetLearningPathDetailsUseCase = Depends(get_learning_path_details_use_case),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> LearningPathDetailsDTO:
-    try:
-        details = use_case.execute(path_id)
-    except LearningPathNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != details.user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver este detalle de ruta")
+    details = use_case.execute(path_id)
+    ensure_owner_or_role(
+        current_user,
+        details.user_id,
+        detail="No tienes permiso para ver este detalle de ruta",
+    )
     return details
 
 
@@ -271,7 +266,7 @@ def update_learning_progress(
     progress_id: UUID,
     request: UpdateLearningProgressRequest,
     use_case: UpdateLearningProgressUseCase = Depends(get_update_learning_progress_use_case),
-    _: AuthenticatedUser = Depends(get_current_user),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> LearningProgressDTO:
     dto = UpdateLearningProgressDTO(
         progress_id=progress_id,
@@ -279,9 +274,8 @@ def update_learning_progress(
         evidence_type=request.evidence_type,
         evidence_summary=request.evidence_summary,
     )
-    try:
-        return use_case.execute(dto)
-    except LearningProgressNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except LearningProgressTransitionNotAllowedError as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+    return use_case.execute(
+        dto,
+        requester_id=current_user.id,
+        is_privileged=current_user.role_code in PRIVILEGED_ROLES,
+    )

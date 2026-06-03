@@ -1,9 +1,10 @@
 from collections.abc import Sequence
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.modules.identity.application.commands.authenticate_user import (
     AuthenticateUserUseCase,
 )
@@ -12,14 +13,6 @@ from app.modules.identity.application.commands.end_session import EndSessionUseC
 from app.modules.identity.application.commands.update_user_status import UpdateUserStatusUseCase
 from app.modules.identity.application.dto.role_dto import RoleDTO
 from app.modules.identity.application.dto.user_dto import CreateUserDTO, UserDTO
-from app.modules.identity.application.errors import (
-    DuplicateEmailError,
-    InactiveUserError,
-    InvalidCredentialsError,
-    RoleNotFoundError,
-    SessionNotFoundError,
-    UserNotFoundError,
-)
 from app.modules.identity.domain.entities import UserStatus
 from app.modules.identity.application.queries.get_user import GetUserUseCase
 from app.modules.identity.application.queries.list_active_sessions_by_user import (
@@ -41,8 +34,14 @@ from app.modules.identity.presentation.schemas import (
     UpdateUserStatusRequest,
     UserResponse,
 )
-from app.shared.authorization import AuthenticatedUser, get_current_user, require_role
+from app.shared.authorization import (
+    AuthenticatedUser,
+    ensure_owner_or_role,
+    get_current_user,
+    require_role,
+)
 from app.shared.db.session import get_db_session
+from app.shared.rate_limit import limiter
 
 router = APIRouter(prefix="/identity", tags=["identity"])
 
@@ -96,22 +95,20 @@ def list_roles(use_case: ListRolesUseCase = Depends(get_role_catalog_use_case)) 
 
 
 @router.post("/users", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit(settings.rate_limit_register)
 def create_user(
-    request: CreateUserRequest,
+    request: Request,
+    payload: CreateUserRequest,
     use_case: CreateUserUseCase = Depends(get_create_user_use_case),
 ) -> UserDTO:
     dto = CreateUserDTO(
-        full_name=request.full_name,
-        email=request.email,
-        password=request.password,
-        role_id=request.role_id,
+        full_name=payload.full_name,
+        email=payload.email,
+        password=payload.password,
+        role_id=payload.role_id,
     )
-    try:
-        return use_case.execute(dto)
-    except DuplicateEmailError as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
-    except RoleNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    # Registro público: solo permite crear cuentas de estudiante.
+    return use_case.execute(dto, allow_privileged_roles=False)
 
 
 @router.get("/users", response_model=list[UserResponse])
@@ -140,8 +137,7 @@ def get_user(
     use_case: GetUserUseCase = Depends(get_user_use_case),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> UserDTO:
-    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver este usuario")
+    ensure_owner_or_role(current_user, user_id, detail="No tienes permiso para ver este usuario")
     user = use_case.execute(user_id)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
@@ -155,10 +151,7 @@ def update_user_status(
     use_case: UpdateUserStatusUseCase = Depends(get_update_user_status_use_case),
     _: AuthenticatedUser = Depends(require_role("ADMIN")),
 ) -> UserDTO:
-    try:
-        return use_case.execute(user_id=user_id, status=request.status)
-    except UserNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    return use_case.execute(user_id=user_id, status=request.status)
 
 
 @router.get("/users/{user_id}/sessions/active", response_model=list[SessionResponse])
@@ -167,22 +160,18 @@ def list_active_sessions_by_user(
     use_case: ListActiveSessionsByUserUseCase = Depends(get_list_active_sessions_by_user_use_case),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> Sequence[SessionResponse]:
-    if current_user.role_code not in ("ADMIN", "TEACHER") and current_user.id != user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver estas sesiones")
+    ensure_owner_or_role(current_user, user_id, detail="No tienes permiso para ver estas sesiones")
     return use_case.execute(user_id)
 
 
 @router.post("/sessions", response_model=SessionResponse)
+@limiter.limit(settings.rate_limit_login)
 def login(
-    request: LoginRequest,
+    request: Request,
+    payload: LoginRequest,
     use_case: AuthenticateUserUseCase = Depends(get_authenticate_use_case),
 ) -> SessionResponse:
-    try:
-        return use_case.execute(email=request.email, password=request.password)
-    except InvalidCredentialsError as e:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(e))
-    except InactiveUserError as e:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+    return use_case.execute(email=payload.email, password=payload.password)
 
 
 @router.post("/sessions/{session_id}/end", response_model=SessionResponse)
@@ -191,7 +180,4 @@ def end_session(
     use_case: EndSessionUseCase = Depends(get_end_session_use_case),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> SessionResponse:
-    try:
-        return use_case.execute(session_id)
-    except SessionNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    return use_case.execute(session_id)

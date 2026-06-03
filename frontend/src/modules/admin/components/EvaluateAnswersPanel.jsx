@@ -17,7 +17,9 @@ export default function EvaluateAnswersPanel() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    getUsers().then(setUsers).catch(() => {})
+    getUsers()
+      .then(setUsers)
+      .catch((loadError) => console.error('EvaluateAnswersPanel: error al cargar usuarios', loadError))
   }, [])
 
   useEffect(() => {
@@ -30,7 +32,10 @@ export default function EvaluateAnswersPanel() {
           try {
             const ev = await getAnswerEvaluation(a.id)
             return { answerId: a.id, evaluation: ev }
-          } catch { return null }
+          } catch (evalError) {
+            console.error('EvaluateAnswersPanel: error al cargar evaluacion', evalError)
+            return null
+          }
         })
       Promise.all(evalPromises).then((results) => {
         const map = {}
@@ -39,7 +44,7 @@ export default function EvaluateAnswersPanel() {
         }
         setEvaluations(map)
       })
-    }).catch(() => {})
+    }).catch((loadError) => console.error('EvaluateAnswersPanel: error al cargar respuestas', loadError))
   }, [selectedUserId])
 
   useEffect(() => {
