@@ -2,7 +2,10 @@
 .opencode/node_modules/
 frontend/node_modules/
 frontend/dist/
+backend/.venv/
 backend/src/oli_backend.egg-info/
 backend/src/**/__pycache__/
 *.pyc
 .playwright-mcp/
+nul
+database/backups/

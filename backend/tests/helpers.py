@@ -76,4 +76,9 @@ def override_auth_student() -> None:
     app.dependency_overrides[get_current_user] = fake_get_current_user_student
 
 
+def override_auth_teacher() -> None:
+    from app.main import app
+    app.dependency_overrides[get_current_user] = fake_get_current_user_teacher
+
+
 VALID_SESSION_HEADER = {"X-Session-Id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}

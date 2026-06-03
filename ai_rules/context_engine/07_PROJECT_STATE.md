@@ -4,13 +4,13 @@
 
 ## Estado Oficial del Proyecto
 
-**Versión:** 2.6
+**Versión:** 2.8
 
 **Estado:** Activo
 
 **Clasificación:** Fuente Oficial de Estado y Continuidad
 
-**Última Actualización:** 2026-06-03
+**Última Actualización:** 2026-06-03 (Auditoría arquitectónica)
 
 ---
 
@@ -91,7 +91,7 @@ Implementación
 
 ## Subfase Actual
 
-Detalle de ruta Learning con competencias ordenadas y progreso oficial.
+Backend MVP completo: agentes, conocimiento, analíticas, E2E, observabilidad.
 
 ---
 
@@ -550,6 +550,56 @@ Aprobado mediante `ADR-015`.
 
 ---
 
+DA-015
+
+Los CheckConstraints en modelos ORM deben usar prefijo `ck_` para coincidir con la naming convention de Alembic y evitar drift falso en autogenerate.
+
+Estado:
+
+Aprobado mediante `ADR-016`.
+
+---
+
+DA-016
+
+El patrón de autorización por ownership debe centralizarse en un helper reutilizable `ensure_owner_or_role` en `shared/authorization.py`.
+
+Estado:
+
+Aprobado mediante `ADR-017`.
+
+---
+
+DA-017
+
+Los errores de aplicación `OLIApplicationError` deben manejarse globalmente via handler de FastAPI que mapee a HTTP status codes, eliminando try/except repetitivos en routers.
+
+Estado:
+
+Aprobado mediante `ADR-018`.
+
+---
+
+DA-018
+
+El frontend debe usar `React.lazy` + `Suspense` para code splitting por ruta, evitando cargar código de admin para estudiantes y viceversa.
+
+Estado:
+
+Aprobado mediante `ADR-019`.
+
+---
+
+DA-019
+
+El dashboard de estudiante debe priorizar jerarquía visual, guía de aprendizaje y baja fatiga cognitiva sobre densidad de información.
+
+Estado:
+
+Aprobado mediante `ADR-020`.
+
+---
+
 # 11. RIESGOS ACTUALES
 
 R-001
@@ -656,9 +706,10 @@ Consolidar la primera integración funcional del producto sobre la base técnica
 
 Orden recomendado:
 
-1. Agregar medicion basica de rendimiento frontend/API para confirmar tiempos de carga del dashboard estudiante.
-2. Implementar infraestructura de pruebas frontend para hooks, routing protegido y componentes criticos.
-3. Continuar migracion incremental de CSS legacy hacia TailwindCSS por componente.
+1. ~~Agregar medicion basica de rendimiento frontend/API para confirmar tiempos de carga del dashboard estudiante.~~ COMPLETADO
+2. ~~Implementar infraestructura de pruebas frontend para hooks, routing protegido y componentes criticos.~~ COMPLETADO
+3. Continuar migracion incremental de CSS legacy hacia TailwindCSS por componente (~3400 lineas, 3 sistemas coexistiendo). EN PROGRESO: UserBadge, LoadingScreen, ErrorBoundary, LoginPage migrados. Pendientes: AdminDashboard, panel-card, hero-card, form-stack (clases compartidas).
+4. ~~Disenar e implementar CI pipeline (GitHub Actions: lint → test backend → test frontend → build).~~ COMPLETADO
 
 ---
 
@@ -1019,5 +1070,76 @@ Descripción:
 - ADR-020 creado: Professional Student Dashboard Redesign (filosofía, sistema visual, arquitectura modular, data flow, riesgos, criterios éxito).
 
 Commit realizado: `[FRONTEND] Implementa dashboard profesional con diseño Stitch`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 16
+
+Fecha: 2026-06-03
+
+Área: Backend / Integración / E2E / Seed
+
+Descripción:
+- Bloque 1 del plan: Auditadas brechas del MVP backend; documentado plan de 8 horas en `docs/architecture/OLI_8H_BACKEND_PLAN.md`.
+- Bloque 2: Implementado MVP de Agentes: dominio, DTOs, casos de uso (`list_agents`, `get_agent_by_id`), repositorio SQLAlchemy, endpoints REST, migración `53697aef2d2c`, 4 pruebas unitarias.
+- Bloque 3: Implementado MVP de Conocimiento: dominio (`MCP`, `AgentMCP`), DTOs, casos de uso (`list_mcps`, `list_agent_mcps`), repositorios, endpoints REST, migración `aea99d21aa8d`, seeds, 4 pruebas.
+- Bloque 4: Implementado MVP de Analíticas: `GetLearningSummaryUseCase` como read model puro sin tablas nuevas, endpoint `GET /api/v1/analytics/users/{user_id}/learning-summary`, corrección de `helpers.py` (duplicado de `override_auth_teacher`/`override_auth_admin`), 4 pruebas.
+- Bloque 5: Rendimiento de BD: 3 índices compuestos agregados (`ix_lin_learning_progress_user_competence`, `ix_lin_assessment_student_answer_user`, `ix_lin_assessment_evaluation_result_answer`), migración `59502eb39b7b`.
+- Bloque 6: Observabilidad: `RequestIDMiddleware` (X-Request-ID) + `RequestLoggingMiddleware` (método, path, status, duración), integrados en `main.py` dentro de `shared/observability.py`.
+- Bloque 7: Prueba de Integración E2E: `test_full_learning_flow_end_to_end` con flujo completo (login admin → crear usuario → crear ruta → crear ejercicio → estudiante responde → admin evalúa → verificar analíticas → verificar agentes/conocimiento).
+- Causa raíz identificada: SQLAlchemy 2.0.x no ordena INSERTs por dependencia de FK entre modelos sin `relationship()` — usa `mapper._sort_key` (nombre de clase alfabético) en `SaveUpdateAll`. Las tablas hijas se insertaban antes que las padres, violando FK.
+- Fix aplicado en `repositories.py` (`SqlAlchemyLearningPathRepository.create`): `session.flush()` intermedio tras insertar `LearningPathModel` y antes de insertar `LearningPathCompetenceModel`.
+- Fix aplicado en `seed.py`: `session.flush()` tras insertar `AgentModel` y tras insertar `MCPModel`, antes de insertar `AgentMCPModel`.
+- Fix en test E2E: agregado `user_id` al payload de envío de respuesta (`SubmitStudentAnswerRequest` requiere `user_id`); `feedback` → `feedback_summary` + agregado `level` en evaluación.
+- Corregido `helpers.py`: se eliminó duplicado de `override_auth_teacher` y `override_auth_admin`.
+- Verificado: backend `pytest` con 90 passed.
+
+Commit recomendado: `[BACKEND] Implementa MVP agentes, conocimiento, analiticas, E2E, fix FK ordering`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 17
+
+Fecha: 2026-06-03
+
+Área: Backend / Frontend / Infra / Database / Docs
+
+Descripción:
+- Ejecutada auditoría arquitectónica integral sobre los 16 hallazgos del plan de arquitectura.
+- Backend: Creado dominio Analytics con `AnalyticsRepository(Protocol)` y `SqlAlchemyAnalyticsRepository` (DIP violación corregida). Movida factoría DI de Assessment→Learning desde `presentation/routes.py` a nuevo `shared/di.py` (composition root). Entidad `Agent` migrada a `@dataclass(frozen=True)` con `datetime.now(timezone.utc)`. Eliminado `try/except IntegrityError` redundante en `UserRepository.create` (double rollback). Agregado `pool_recycle=3600` a configuración del engine vía `Settings.db_pool_recycle_seconds`.
+- Infra: Dockerfiles backend y frontend ahora ejecutan como `USER appuser` (non-root). Eliminado `chmod +x scripts/bootstrap.py` dead code en backend Dockerfile. `.dockerignore` fortalecidos con `.env`, `.git/`, `.venv/` y exclusiones adicionales para ambos contenedores.
+- Frontend: Eliminados 4 archivos dead code (`ActivePathPanel.jsx`, `RecommendationsPanel.jsx`, `StudentSidebar.jsx`, `MetricCard.jsx`). Creado `modules/assessment/index.js` como facade; Assessment importado desde facade en vez de ruta directa desde Learning, eliminando acoplamiento cross-module.
+- Database: Creados snapshots SQL `007_agent_tables.sql` (REF_AGENT_SPECIALIZATION, LIN_AGENT), `008_knowledge_tables.sql` (REF_MCP, LIN_AGENT_MCP), `009_performance_indexes.sql` (3 índices compuestos). Actualizado `004_learning_paths_progress.sql` con `created_at` (ya presente). Data dictionary actualizado con campo `created_at` en `LIN_LEARNING_PATH_COMPETENCE`.
+- Docs: ADR-016 a ADR-020 actualizados de "Propuesto" a "Aprobado".
+- Verificado: backend `pytest` con 90 passed; frontend `npm run build` exitoso (69 modules).
+
+Commit recomendado: `[ARCH] Auditoría arquitectónica: Analytics DIP, DI composition root, non-root Docker, dead code, snapshots, ADRs`
+
+Estado: COMPLETADO
+
+---
+
+## Actividad 18
+
+Fecha: 2026-06-03
+
+Área: Frontend / CSS / CI / Testing
+
+Descripción:
+- **CI Pipeline**: Creado `.github/workflows/ci.yml` con pipeline completo: backend (ruff lint + pytest) y frontend (vitest test + vite build), ejecutando en push a main y PRs, con concurrency group para cancelar runs obsoletos.
+- **Migración CSS a Tailwind**: Migrados 4 componentes compartidos a Tailwind utilities:
+  - `UserBadge.jsx`: Clases `.user-badge-*` → Tailwind inline (flex, spacing, colors, hover states)
+  - `LoadingScreen.jsx`: Clases `.loading-screen__*` → Tailwind inline (centered layout, spinner animation, card styles)
+  - `ErrorBoundary.jsx`: Clases `.error-boundary__*` → Tailwind inline (centered layout, card, button gradient)
+  - `LoginPage.jsx`: Clases `.auth-shell`, `.auth-card`, `.auth-brand`, `.auth-form`, `.auth-error`, `.auth-helper` → Tailwind inline. Pseudo-elemento `.auth-shell::after` convertido en elemento `<aside>` real para eliminación completa de CSS.
+- **CSS eliminado**: ~130 líneas de CSS legacy removidas de `index.css` (user-badge x2, loading/error shared, auth-shell/card/brand/helper standalone + responsive overrides).
+- **Tests**: Test de UserBadge actualizado (verificación por rol `button` en vez de clase CSS legacy).
+- Verificado: frontend `npm run build` exitoso (70 modules, 43.51 kB CSS), `npm run test` exitoso (117 tests, 18 files).
+
+Commit recomendado: `[FRONTEND] CI pipeline + migra UserBadge, LoadingScreen, ErrorBoundary, LoginPage a Tailwind`
 
 Estado: COMPLETADO

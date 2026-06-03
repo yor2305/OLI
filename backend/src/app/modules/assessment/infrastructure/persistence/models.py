@@ -49,6 +49,7 @@ class StudentAnswerModel(Base):
             name="ck_lin_assessment_student_answer_status",
         ),
         Index("ix_lin_assessment_student_answer_user_id", "user_id"),
+        Index("ix_lin_assessment_student_answer_user_exercise", "user_id", "exercise_id"),
         Index("ix_lin_assessment_student_answer_exercise_id", "exercise_id"),
         Index("ix_lin_assessment_student_answer_status", "status"),
     )

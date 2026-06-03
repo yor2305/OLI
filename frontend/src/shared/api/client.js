@@ -1,4 +1,5 @@
 import { appConfig } from '../../config/env.js'
+import { measureApiCall } from '../observability/perf.js'
 
 const SESSION_KEY = 'oli_session_id'
 
@@ -31,8 +32,8 @@ export async function api(path, options = {}) {
     headers['X-Session-Id'] = sessionId
   }
 
-  // Timeout controlado: evita que la UI quede colgada si el backend no responde.
-  // Respeta un signal externo si el llamador ya provee uno.
+  const startTime = performance.now()
+
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS)
   const { timeoutMs: _timeoutMs, signal: externalSignal, ...fetchOptions } = options
@@ -45,6 +46,8 @@ export async function api(path, options = {}) {
     })
 
     const payload = await response.json().catch(() => null)
+    const duration = performance.now() - startTime
+    measureApiCall({ endpoint: path, method: options.method ?? 'GET', duration, status: response.status })
 
     if (!response.ok) {
       throw new ApiError(response.status, payload?.detail ?? response.statusText)
@@ -52,6 +55,10 @@ export async function api(path, options = {}) {
 
     return payload
   } catch (error) {
+    const duration = performance.now() - startTime
+    if (error.name !== 'AbortError') {
+      measureApiCall({ endpoint: path, method: options.method ?? 'GET', duration, status: 0 })
+    }
     if (error.name === 'AbortError') {
       throw new ApiError(0, 'La solicitud tardó demasiado. Intenta nuevamente.')
     }

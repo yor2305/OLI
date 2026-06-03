@@ -2,6 +2,8 @@
 
 import uuid
 
+from app.modules.agents.infrastructure.persistence.models import AgentModel, AgentSpecializationModel
+from app.modules.knowledge.infrastructure.persistence.models import AgentMCPModel, MCPModel
 from app.modules.identity.infrastructure.persistence.models import RoleModel, UserModel
 from app.modules.learning.infrastructure.persistence.models import CompetenceModel
 from app.shared.security import pwd_context
@@ -113,3 +115,128 @@ def seed(session):
         existing = session.get(CompetenceModel, c.id)
         if not existing:
             session.add(c)
+
+    agent_specializations = [
+        AgentSpecializationModel(
+            code="PROGRAMMING",
+            name="Programación",
+            description="Algoritmos, lógica computacional y lenguajes de programación.",
+        ),
+        AgentSpecializationModel(
+            code="CYBERSECURITY",
+            name="Ciberseguridad",
+            description="Fundamentos de seguridad, OWASP y desarrollo seguro.",
+        ),
+        AgentSpecializationModel(
+            code="CLOUD",
+            name="Cloud Computing",
+            description="Infraestructura moderna, Docker, Kubernetes y nube.",
+        ),
+    ]
+    for s in agent_specializations:
+        existing = session.get(AgentSpecializationModel, s.code)
+        if not existing:
+            session.add(s)
+
+    agents = [
+        AgentModel(
+            id=uuid.UUID("c0000000-0000-0000-0000-000000000001"),
+            name="Agente Programación",
+            specialization_code="PROGRAMMING",
+            description="Agente especializado en algoritmos, lógica computacional y programación.",
+            status="ACTIVE",
+            icon="Code",
+            accent_color="#6366f1",
+        ),
+        AgentModel(
+            id=uuid.UUID("c0000000-0000-0000-0000-000000000002"),
+            name="Agente Ciberseguridad",
+            specialization_code="CYBERSECURITY",
+            description="Agente especializado en OWASP, SQL Injection y desarrollo seguro.",
+            status="ACTIVE",
+            icon="Shield",
+            accent_color="#ef4444",
+        ),
+        AgentModel(
+            id=uuid.UUID("c0000000-0000-0000-0000-000000000003"),
+            name="Agente Cloud",
+            specialization_code="CLOUD",
+            description="Agente especializado en Docker, Kubernetes y computación en la nube.",
+            status="ACTIVE",
+            icon="Cloud",
+            accent_color="#3b82f6",
+        ),
+    ]
+    for a in agents:
+        existing = session.get(AgentModel, a.id)
+        if not existing:
+            session.add(a)
+
+    session.flush()
+
+    mcps = [
+        MCPModel(
+            id=uuid.UUID("d0000000-0000-0000-0000-000000000001"),
+            name="Context7",
+            description="Documentación actualizada de librerías y frameworks.",
+            version="1.0",
+            url="https://context7.com",
+            status="ACTIVE",
+        ),
+        MCPModel(
+            id=uuid.UUID("d0000000-0000-0000-0000-000000000002"),
+            name="FastAPI",
+            description="Documentación oficial de FastAPI para backend.",
+            version="1.0",
+            url="https://fastapi.tiangolo.com",
+            status="ACTIVE",
+        ),
+        MCPModel(
+            id=uuid.UUID("d0000000-0000-0000-0000-000000000003"),
+            name="OWASP",
+            description="Guía OWASP Top 10 y desarrollo seguro.",
+            version="1.0",
+            url="https://owasp.org",
+            status="ACTIVE",
+        ),
+        MCPModel(
+            id=uuid.UUID("d0000000-0000-0000-0000-000000000004"),
+            name="Docker",
+            description="Documentación oficial de Docker y contenedores.",
+            version="1.0",
+            url="https://docs.docker.com",
+            status="ACTIVE",
+        ),
+        MCPModel(
+            id=uuid.UUID("d0000000-0000-0000-0000-000000000005"),
+            name="Python",
+            description="Documentación oficial de Python y mejores prácticas.",
+            version="1.0",
+            url="https://docs.python.org",
+            status="ACTIVE",
+        ),
+    ]
+    for m in mcps:
+        existing = session.get(MCPModel, m.id)
+        if not existing:
+            session.add(m)
+
+    session.flush()
+
+    agent_prog_id = uuid.UUID("c0000000-0000-0000-0000-000000000001")
+    agent_sec_id = uuid.UUID("c0000000-0000-0000-0000-000000000002")
+    agent_cloud_id = uuid.UUID("c0000000-0000-0000-0000-000000000003")
+
+    agent_mcp_links = [
+        AgentMCPModel(agent_id=agent_prog_id, mcp_id=uuid.UUID("d0000000-0000-0000-0000-000000000001")),
+        AgentMCPModel(agent_id=agent_prog_id, mcp_id=uuid.UUID("d0000000-0000-0000-0000-000000000002")),
+        AgentMCPModel(agent_id=agent_prog_id, mcp_id=uuid.UUID("d0000000-0000-0000-0000-000000000005")),
+        AgentMCPModel(agent_id=agent_sec_id, mcp_id=uuid.UUID("d0000000-0000-0000-0000-000000000001")),
+        AgentMCPModel(agent_id=agent_sec_id, mcp_id=uuid.UUID("d0000000-0000-0000-0000-000000000003")),
+        AgentMCPModel(agent_id=agent_cloud_id, mcp_id=uuid.UUID("d0000000-0000-0000-0000-000000000001")),
+        AgentMCPModel(agent_id=agent_cloud_id, mcp_id=uuid.UUID("d0000000-0000-0000-0000-000000000004")),
+    ]
+    for link in agent_mcp_links:
+        existing = session.get(AgentMCPModel, (link.agent_id, link.mcp_id))
+        if not existing:
+            session.add(link)

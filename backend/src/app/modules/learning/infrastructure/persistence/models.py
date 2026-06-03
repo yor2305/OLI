@@ -82,6 +82,8 @@ class LearningProgressModel(Base):
         ),
         UniqueConstraint("path_id", "competence_id", name="uq_lin_learning_progress_path_competence"),
         Index("ix_lin_learning_progress_user_id", "user_id"),
+        Index("ix_lin_learning_progress_user_status", "user_id", "status"),
+        Index("ix_lin_learning_progress_user_competence", "user_id", "competence_id"),
         Index("ix_lin_learning_progress_path_id", "path_id"),
         Index("ix_lin_learning_progress_competence_id", "competence_id"),
         Index("ix_lin_learning_progress_status", "status"),

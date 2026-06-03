@@ -72,7 +72,6 @@ class SqlAlchemyUserRepository(UserRepository):
         try:
             self._session.flush()
         except IntegrityError:
-            self._session.rollback()
             existing = self.find_by_email(user.email)
             if existing is not None:
                 raise DuplicateEmailConflictError(f"El email {user.email} ya está registrado")

@@ -19,6 +19,7 @@ from app.shared.errors import (
     OLINotFoundError,
     OLIValidationError,
 )
+from app.shared.observability import setup_observability
 from app.shared.rate_limit import limiter
 
 logger = logging.getLogger("oli.backend")
@@ -85,6 +86,7 @@ def create_app() -> FastAPI:
         max_age=settings.cors_max_age,
     )
     app.include_router(api_v1_router, prefix=settings.api_v1_prefix)
+    setup_observability(app)
     return app
 
 

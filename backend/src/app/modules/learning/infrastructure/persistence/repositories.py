@@ -119,6 +119,7 @@ class SqlAlchemyLearningPathRepository(LearningPathRepository):
             status=path.status.value,
         )
         self._session.add(model)
+        self._session.flush()
         for index, competence_id in enumerate(competence_ids, start=1):
             self._session.add(
                 LearningPathCompetenceModel(

@@ -2,3 +2,11 @@ __pycache__/
 *.pyc
 .pytest_cache/
 src/oli_backend.egg-info/
+.env
+.git/
+.gitignore
+.venv/
+*.md
+!README.md
+tests/
+scripts/

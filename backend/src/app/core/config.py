@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     rate_limit_login: str = "10/minute"
     rate_limit_register: str = "10/minute"
     session_ttl_minutes: int = 60 * 24
+    db_pool_recycle_seconds: int = 3600
 
     model_config = SettingsConfigDict(
         env_file=".env",

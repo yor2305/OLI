@@ -6,7 +6,7 @@
 
 **Fecha:** 2026-06-02
 
-**Estado:** Propuesto
+**Estado:** Aprobado
 
 **Decisor:** Arquitecto Senior
 

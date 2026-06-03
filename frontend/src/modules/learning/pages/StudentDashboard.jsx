@@ -6,7 +6,7 @@ import AgentSelectionPanel from '../components/student/AgentSelectionPanel.jsx';
 import NextStepPanel from '../components/student/NextStepPanel.jsx';
 import DiagnosticPanel from '../components/student/DiagnosticPanel.jsx';
 import FeedbackPanel from '../components/student/FeedbackPanel.jsx';
-import AssessmentPanel from '../../assessment/components/AssessmentPanel.jsx';
+import { AssessmentPanel } from '../../assessment';
 import { useStudentDashboardData } from '../hooks/useStudentDashboardData.js';
 import { useAuth } from '../../../shared/auth/AuthContext.jsx';
 import '../styles/student-dashboard.css';

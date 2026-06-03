@@ -56,6 +56,7 @@ Campos principales:
 * `path_id`: relación con `LIN_LEARNING_PATH`.
 * `competence_id`: relación con `REF_LEARNING_COMPETENCE`.
 * `sequence_order`: orden pedagógico dentro de la ruta.
+* `created_at`: fecha de creación del registro.
 
 Restricciones principales:
 

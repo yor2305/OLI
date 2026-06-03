@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Propuesto**
+**Aprobado**
 
 ## Contexto
 
