@@ -8,37 +8,34 @@ describe('Badge Component', () => {
     expect(screen.getByText('Dominado')).toBeInTheDocument();
   });
 
-  it('applies success variant styles', () => {
+  it('applies success variant class', () => {
     const { container } = render(<Badge label="Completado" variant="success" />);
-    expect(container.querySelector('span')).toHaveClass('bg-green-50', 'text-green-700');
+    expect(container.querySelector('span')).toHaveClass('oli-badge-success');
   });
 
-  it('applies warning variant styles', () => {
+  it('applies warning variant class', () => {
     const { container } = render(<Badge label="Refuerzo" variant="warning" />);
-    expect(container.querySelector('span')).toHaveClass('bg-amber-50', 'text-amber-700');
+    expect(container.querySelector('span')).toHaveClass('oli-badge-warning');
   });
 
-  it('applies info variant styles', () => {
+  it('applies info variant class', () => {
     const { container } = render(<Badge label="En Progreso" variant="info" />);
-    expect(container.querySelector('span')).toHaveClass('bg-blue-50', 'text-blue-700');
+    expect(container.querySelector('span')).toHaveClass('oli-badge-info');
   });
 
-  it('applies neutral variant styles by default', () => {
+  it('applies neutral variant by default', () => {
     const { container } = render(<Badge label="No Iniciado" />);
-    expect(container.querySelector('span')).toHaveClass('bg-gray-100', 'text-gray-700');
-  });
-
-  it('supports different sizes', () => {
-    const { container: smContainer } = render(<Badge label="Small" size="sm" />);
-    expect(smContainer.querySelector('span')).toHaveClass('px-2', 'py-1');
-
-    const { container: lgContainer } = render(<Badge label="Large" size="lg" />);
-    expect(lgContainer.querySelector('span')).toHaveClass('px-4', 'py-2');
+    expect(container.querySelector('span')).toHaveClass('oli-badge-neutral');
   });
 
   it('has correct accessibility attributes', () => {
     render(<Badge label="Completado" />);
     const badge = screen.getByRole('status');
     expect(badge).toHaveAttribute('aria-label', 'Estado: Completado');
+  });
+
+  it('always has base oli-badge class', () => {
+    const { container } = render(<Badge label="Test" variant="success" />);
+    expect(container.querySelector('span')).toHaveClass('oli-badge');
   });
 });

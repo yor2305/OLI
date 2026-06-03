@@ -1,86 +1,54 @@
 import React from 'react';
-import Card from './atoms/Card';
 import Badge from './atoms/Badge';
-import ProgressBar from './atoms/ProgressBar';
+
+const STATUS_CONFIG = {
+  mastered: { label: 'Dominado', variant: 'success', progressVariant: 'success' },
+  in_progress: { label: 'En Progreso', variant: 'info', progressVariant: 'info' },
+  reinforcement: { label: 'Refuerzo', variant: 'warning', progressVariant: 'warning' },
+  not_started: { label: 'No Iniciado', variant: 'neutral', progressVariant: 'neutral' },
+};
 
 /**
- * CompetenceCard — Tarjeta individual de competencia
- * 
- * Muestra:
- * - Nombre de competencia
- * - Estado (completado, en progreso, refuerzo, no iniciado)
- * - Barra de progreso
- * - Nivel de dificultad
- * - Número de evidencias
+ * CompetenceCard — Tarjeta de competencia con progreso visual
  */
-export default function CompetenceCard({ 
+export default function CompetenceCard({
   name,
-  status = 'not_started', // not_started | in_progress | reinforcement | mastered
+  status = 'not_started',
   progress = 0,
   level = 'BASIC',
-  evidenceCount = 0
+  evidenceCount = 0,
 }) {
-  const statusConfig = {
-    mastered: {
-      badge: 'Dominado',
-      variant: 'success',
-      color: 'green',
-    },
-    in_progress: {
-      badge: 'En Progreso',
-      variant: 'info',
-      color: 'blue',
-    },
-    reinforcement: {
-      badge: 'Refuerzo',
-      variant: 'warning',
-      color: 'amber',
-    },
-    not_started: {
-      badge: 'No Iniciado',
-      variant: 'neutral',
-      color: 'gray',
-    },
-  };
-
-  const config = statusConfig[status];
+  const config = STATUS_CONFIG[status] || STATUS_CONFIG.not_started;
+  const showProgress = status !== 'not_started';
 
   return (
-    <Card 
-      variant={status === 'mastered' ? 'elevated' : 'default'}
-      className={status === 'mastered' ? 'border-green-200' : ''}
-    >
-      <div className="space-y-3">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold text-gray-900 flex-1 text-sm md:text-base">
-            {name}
-          </h3>
-          <Badge 
-            label={config.badge} 
-            variant={config.variant}
-            size="sm"
-          />
-        </div>
-
-        {/* Progress */}
-        {status !== 'not_started' && (
-          <>
-            <ProgressBar 
-              value={progress} 
-              variant={config.variant === 'neutral' ? 'neutral' : config.variant === 'success' ? 'success' : config.variant}
-              showLabel={true}
-              size="sm"
-            />
-          </>
-        )}
-
-        {/* Footer */}
-        <div className="flex items-center justify-between text-xs text-gray-600 pt-2 border-t border-gray-100">
-          <span className="font-medium uppercase">{level}</span>
-          <span>{evidenceCount} {evidenceCount === 1 ? 'evidencia' : 'evidencias'}</span>
-        </div>
+    <div className="oli-competence">
+      <div className="oli-competence-header">
+        <h3 className="oli-competence-name">{name}</h3>
+        <Badge label={config.label} variant={config.variant} size="sm" />
       </div>
-    </Card>
+
+      {showProgress && (
+        <div className="oli-competence-progress">
+          <div className="oli-competence-progress-bar">
+            <div
+              className={`oli-competence-progress-fill oli-competence-progress-fill-${config.progressVariant}`}
+              style={{ width: `${Math.min(Math.max(progress, 0), 100)}%` }}
+              role="progressbar"
+              aria-valuenow={progress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="oli-competence-meta">
+        <span className="oli-competence-level">{level}</span>
+        <span>
+          {evidenceCount} {evidenceCount === 1 ? 'evidencia' : 'evidencias'}
+        </span>
+      </div>
+    </div>
   );
 }

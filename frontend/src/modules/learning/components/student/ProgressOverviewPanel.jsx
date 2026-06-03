@@ -1,42 +1,45 @@
 import React from 'react';
-import Card from './atoms/Card';
 import CompetenceCard from './CompetenceCard';
 
 /**
- * ProgressOverviewPanel — Grid de competencias de una ruta
- * 
- * Muestra todas las competencias de una ruta con sus estados y progreso
+ * ProgressOverviewPanel — Grid de competencias con header
  */
-export default function ProgressOverviewPanel({ 
+export default function ProgressOverviewPanel({
   competences = [],
-  title = 'Competencias por Ruta'
+  title = 'Competencias',
 }) {
-  if (!competences.length) {
-    return (
-      <Card variant="subtle">
-        <div className="text-center py-8">
-          <p className="text-gray-600">No hay competencias disponibles</p>
-        </div>
-      </Card>
-    );
-  }
-
   return (
-    <Card className="w-full">
-      <h2 className="text-xl font-bold text-gray-900 mb-6">{title}</h2>
-      
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {competences.map((comp) => (
-          <CompetenceCard
-            key={comp.id}
-            name={comp.name}
-            status={comp.status}
-            progress={comp.progress}
-            level={comp.level}
-            evidenceCount={comp.evidenceCount}
-          />
-        ))}
+    <section>
+      <div className="oli-section-header">
+        <div>
+          <div className="oli-section-eyebrow">Progreso</div>
+          <h2 className="oli-section-title">{title}</h2>
+          <p className="oli-section-description">
+            Sigue el avance de tus competencias y enfoca tu próximo paso.
+          </p>
+        </div>
       </div>
-    </Card>
+
+      {competences.length === 0 ? (
+        <div className="oli-card">
+          <div className="oli-empty">
+            No hay competencias disponibles. Selecciona una ruta para comenzar.
+          </div>
+        </div>
+      ) : (
+        <div className="oli-competences-grid">
+          {competences.map((comp) => (
+            <CompetenceCard
+              key={comp.id}
+              name={comp.name}
+              status={comp.status}
+              progress={comp.progress}
+              level={comp.level}
+              evidenceCount={comp.evidenceCount}
+            />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

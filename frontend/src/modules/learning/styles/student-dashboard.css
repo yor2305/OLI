@@ -1,212 +1,1077 @@
 /* ============================================================================
-   Student Dashboard — Estilos Profesionales
+   OLI Student Dashboard — Premium Professional Design
+   Inspirado en: Linear, Vercel, Stripe Dashboard
    ============================================================================ */
 
 /* ============================================================================
-   Fondo de Página — Elegante y Sofisticado
+   Design Tokens — Sistema de Variables
    ============================================================================ */
 
-.student-dashboard-bg {
-  /* Fondo elegante: gradiente sutil de azul muy claro a blanco/crema */
-  background: linear-gradient(
-    135deg,
-    #f0f4f9 0%,
-    #f8f9fa 50%,
-    #ffffff 100%
-  );
-  
-  /* Patrón de ruido sutil para añadir profundidad (opcional) */
-  background-attachment: fixed;
-  position: relative;
-  min-height: 100vh;
+.oli-dashboard {
+  /* Colores Base */
+  --oli-bg-primary: #0a0e1a;
+  --oli-bg-secondary: #0f1420;
+  --oli-bg-tertiary: #1a1f2e;
+  --oli-bg-card: rgba(255, 255, 255, 0.03);
+  --oli-bg-card-hover: rgba(255, 255, 255, 0.06);
+  --oli-bg-elevated: rgba(255, 255, 255, 0.04);
+
+  /* Acentos */
+  --oli-accent-primary: #6366f1;
+  --oli-accent-primary-hover: #818cf8;
+  --oli-accent-primary-glow: rgba(99, 102, 241, 0.4);
+  --oli-accent-success: #10b981;
+  --oli-accent-warning: #f59e0b;
+  --oli-accent-danger: #ef4444;
+  --oli-accent-info: #06b6d4;
+
+  /* Texto */
+  --oli-text-primary: #f1f5f9;
+  --oli-text-secondary: #94a3b8;
+  --oli-text-tertiary: #64748b;
+  --oli-text-muted: #475569;
+
+  /* Bordes */
+  --oli-border-subtle: rgba(255, 255, 255, 0.06);
+  --oli-border-default: rgba(255, 255, 255, 0.1);
+  --oli-border-strong: rgba(255, 255, 255, 0.15);
+
+  /* Sombras */
+  --oli-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --oli-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --oli-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.4);
+  --oli-shadow-glow: 0 0 30px rgba(99, 102, 241, 0.15);
+
+  /* Espaciado */
+  --oli-space-1: 4px;
+  --oli-space-2: 8px;
+  --oli-space-3: 12px;
+  --oli-space-4: 16px;
+  --oli-space-5: 20px;
+  --oli-space-6: 24px;
+  --oli-space-8: 32px;
+  --oli-space-10: 40px;
+  --oli-space-12: 48px;
+
+  /* Radios */
+  --oli-radius-sm: 6px;
+  --oli-radius-md: 10px;
+  --oli-radius-lg: 14px;
+  --oli-radius-xl: 20px;
+
+  /* Transiciones */
+  --oli-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --oli-transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --oli-transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Tipografía */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.student-dashboard-bg::before {
+/* ============================================================================
+   Container Principal — Layout Premium
+   ============================================================================ */
+
+.oli-dashboard {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: 1fr;
+  background: var(--oli-bg-primary);
+  color: var(--oli-text-primary);
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Fondo sofisticado con gradient mesh animado */
+.oli-dashboard::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-image: 
-    radial-gradient(circle at 20% 50%, rgba(0, 82, 204, 0.03) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.02) 0%, transparent 50%);
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(99, 102, 241, 0.15), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(6, 182, 212, 0.1), transparent 50%),
+    radial-gradient(ellipse 50% 30% at 100% 50%, rgba(168, 85, 247, 0.08), transparent 50%),
+    var(--oli-bg-primary);
   pointer-events: none;
+  z-index: 0;
+}
+
+.oli-dashboard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+  opacity: 0.4;
+  z-index: 0;
+  mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
 }
 
 /* ============================================================================
-   Container Principal
+   Sidebar — Premium Dark Navigation
    ============================================================================ */
 
-.student-dashboard-container {
+.oli-sidebar {
   position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 250px 1fr;
-  gap: 0;
-  min-height: 100vh;
-}
-
-/* ============================================================================
-   Header
-   ============================================================================ */
-
-.student-dashboard-header {
-  grid-column: 1 / -1;
-  background: linear-gradient(90deg, #0052cc 0%, #003f7f 100%);
-  color: white;
-  padding: 1rem 2rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: sticky;
-  top: 0;
   z-index: 10;
+  background: linear-gradient(180deg, var(--oli-bg-secondary) 0%, var(--oli-bg-primary) 100%);
+  border-right: 1px solid var(--oli-border-subtle);
+  display: flex;
+  flex-direction: column;
+  padding: var(--oli-space-6) 0;
+  overflow-y: auto;
+  backdrop-filter: blur(12px);
 }
 
-.student-dashboard-header h1 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin: 0;
+.oli-sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--oli-space-3);
+  padding: 0 var(--oli-space-6) var(--oli-space-8);
+  border-bottom: 1px solid var(--oli-border-subtle);
+  margin-bottom: var(--oli-space-4);
 }
 
-.student-dashboard-header-logo {
-  width: 32px;
-  height: 32px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
+.oli-sidebar-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--oli-radius-md);
+  background: linear-gradient(135deg, var(--oli-accent-primary) 0%, #a855f7 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: bold;
-}
-
-.student-dashboard-header-user {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-size: 0.875rem;
-}
-
-.student-dashboard-header-status {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.student-dashboard-header-status::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  background: #10b981;
-  border-radius: 50%;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.6;
-  }
-}
-
-.student-dashboard-header button {
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
+  font-weight: 800;
   color: white;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.875rem;
-  transition: all 200ms ease;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  box-shadow: 0 4px 12px var(--oli-accent-primary-glow);
 }
 
-.student-dashboard-header button:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-/* ============================================================================
-   Sidebar
-   ============================================================================ */
-
-.student-sidebar {
-  background: white;
-  border-right: 1px solid #e5e7eb;
-  padding: 1.5rem 0;
-  overflow-y: auto;
-  grid-row: 2 / -1;
-}
-
-.student-sidebar nav {
+.oli-sidebar-brand-text {
   display: flex;
   flex-direction: column;
-  gap: 0;
 }
 
-.student-sidebar-item {
+.oli-sidebar-brand-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--oli-text-primary);
+  letter-spacing: -0.01em;
+}
+
+.oli-sidebar-brand-tagline {
+  font-size: 11px;
+  color: var(--oli-text-tertiary);
+  font-weight: 500;
+}
+
+.oli-sidebar-section-label {
+  padding: var(--oli-space-3) var(--oli-space-6);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--oli-text-muted);
+}
+
+.oli-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 var(--oli-space-3);
+  flex: 1;
+}
+
+.oli-sidebar-item {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.875rem 1.5rem;
-  color: #6b7280;
-  text-decoration: none;
-  font-size: 0.875rem;
+  gap: var(--oli-space-3);
+  padding: var(--oli-space-3) var(--oli-space-4);
+  border-radius: var(--oli-radius-md);
+  color: var(--oli-text-secondary);
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 200ms ease;
-  border-left: 3px solid transparent;
+  transition: all var(--oli-transition-fast);
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  text-align: left;
+  width: 100%;
 }
 
-.student-sidebar-item:hover {
-  background: #f3f4f6;
-  color: #0052cc;
-  border-left-color: #0052cc;
+.oli-sidebar-item:hover {
+  background: var(--oli-bg-card-hover);
+  color: var(--oli-text-primary);
 }
 
-.student-sidebar-item.active {
-  background: #dae2ff;
-  color: #0052cc;
-  border-left-color: #0052cc;
+.oli-sidebar-item.active {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(168, 85, 247, 0.1) 100%);
+  color: var(--oli-text-primary);
+  box-shadow: inset 0 0 0 1px var(--oli-border-default);
+}
+
+.oli-sidebar-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  background: var(--oli-accent-primary);
+  border-radius: 0 2px 2px 0;
+}
+
+.oli-sidebar-item-icon {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.oli-sidebar-footer {
+  padding: var(--oli-space-4);
+  border-top: 1px solid var(--oli-border-subtle);
+  margin-top: var(--oli-space-4);
+}
+
+.oli-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: var(--oli-space-3);
+  padding: var(--oli-space-3);
+  border-radius: var(--oli-radius-md);
+  background: var(--oli-bg-card);
+  border: 1px solid var(--oli-border-subtle);
+}
+
+.oli-sidebar-user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.oli-sidebar-user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.oli-sidebar-user-name {
+  font-size: 13px;
   font-weight: 600;
+  color: var(--oli-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.student-sidebar-item span {
-  font-size: 1.25rem;
+.oli-sidebar-user-status {
+  font-size: 11px;
+  color: var(--oli-text-tertiary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.oli-sidebar-user-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--oli-accent-success);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--oli-accent-success);
 }
 
 /* ============================================================================
    Main Content Area
    ============================================================================ */
 
-.student-dashboard-main {
-  padding: 2rem;
+.oli-main {
+  position: relative;
+  z-index: 5;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  grid-row: 2;
-  grid-column: 2;
 }
 
-.student-dashboard-section {
-  animation: fadeIn 300ms ease;
+.oli-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--oli-space-4) var(--oli-space-8);
+  background: rgba(10, 14, 26, 0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--oli-border-subtle);
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
+.oli-topbar-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--oli-text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--oli-space-2);
+}
+
+.oli-topbar-title-divider {
+  color: var(--oli-text-muted);
+  margin: 0 var(--oli-space-1);
+}
+
+.oli-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--oli-space-3);
+}
+
+.oli-topbar-button {
+  display: flex;
+  align-items: center;
+  gap: var(--oli-space-2);
+  padding: var(--oli-space-2) var(--oli-space-4);
+  background: var(--oli-bg-card);
+  border: 1px solid var(--oli-border-default);
+  border-radius: var(--oli-radius-md);
+  color: var(--oli-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--oli-transition-fast);
+}
+
+.oli-topbar-button:hover {
+  background: var(--oli-bg-card-hover);
+  border-color: var(--oli-border-strong);
+  color: var(--oli-text-primary);
+}
+
+.oli-content {
+  padding: var(--oli-space-8);
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--oli-space-6);
+}
+
+/* ============================================================================
+   Hero Section — Welcome Card
+   ============================================================================ */
+
+.oli-hero {
+  position: relative;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(168, 85, 247, 0.04) 100%);
+  border: 1px solid var(--oli-border-default);
+  border-radius: var(--oli-radius-xl);
+  padding: var(--oli-space-8);
+  overflow: hidden;
+}
+
+.oli-hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.oli-hero-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--oli-space-8);
+  align-items: center;
+}
+
+.oli-hero-greeting {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--oli-accent-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: var(--oli-space-2);
+}
+
+.oli-hero-title {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0 0 var(--oli-space-3);
+  background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.oli-hero-subtitle {
+  font-size: 15px;
+  color: var(--oli-text-secondary);
+  margin: 0 0 var(--oli-space-5);
+  line-height: 1.6;
+  max-width: 540px;
+}
+
+.oli-hero-meta {
+  display: flex;
+  gap: var(--oli-space-4);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.oli-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--oli-space-2);
+  padding: var(--oli-space-2) var(--oli-space-4);
+  background: var(--oli-bg-card);
+  border: 1px solid var(--oli-border-default);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--oli-text-secondary);
+}
+
+.oli-hero-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--oli-accent-primary);
+  box-shadow: 0 0 8px var(--oli-accent-primary);
+}
+
+.oli-hero-progress {
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.oli-hero-progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--oli-space-2);
+}
+
+.oli-hero-progress-text {
+  font-size: 11px;
+  color: var(--oli-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.oli-hero-progress-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--oli-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.oli-hero-progress-track {
+  height: 8px;
+  background: var(--oli-bg-card);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--oli-border-subtle);
+}
+
+.oli-hero-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--oli-accent-primary), #a855f7);
+  border-radius: 999px;
+  box-shadow: 0 0 12px var(--oli-accent-primary-glow);
+  transition: width 600ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================================
+   Buttons — Sistema profesional
+   ============================================================================ */
+
+.oli-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oli-space-2);
+  padding: var(--oli-space-3) var(--oli-space-5);
+  border-radius: var(--oli-radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--oli-transition-fast);
+  border: none;
+  white-space: nowrap;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.oli-btn-primary {
+  background: linear-gradient(135deg, var(--oli-accent-primary) 0%, #a855f7 100%);
+  color: white;
+  box-shadow: 0 4px 12px var(--oli-accent-primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.oli-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px var(--oli-accent-primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.oli-btn-secondary {
+  background: var(--oli-bg-card);
+  color: var(--oli-text-primary);
+  border: 1px solid var(--oli-border-default);
+}
+
+.oli-btn-secondary:hover {
+  background: var(--oli-bg-card-hover);
+  border-color: var(--oli-border-strong);
+}
+
+.oli-btn-ghost {
+  background: transparent;
+  color: var(--oli-text-secondary);
+}
+
+.oli-btn-ghost:hover {
+  background: var(--oli-bg-card);
+  color: var(--oli-text-primary);
+}
+
+.oli-btn-sm {
+  padding: var(--oli-space-2) var(--oli-space-3);
+  font-size: 12px;
+}
+
+/* ============================================================================
+   Section Headers
+   ============================================================================ */
+
+.oli-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--oli-space-4);
+  margin-bottom: var(--oli-space-5);
+}
+
+.oli-section-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--oli-accent-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: var(--oli-space-1);
+}
+
+.oli-section-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--oli-text-primary);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.oli-section-description {
+  font-size: 14px;
+  color: var(--oli-text-secondary);
+  margin: var(--oli-space-1) 0 0;
+}
+
+/* ============================================================================
+   Cards Genéricos
+   ============================================================================ */
+
+.oli-card {
+  position: relative;
+  background: var(--oli-bg-card);
+  border: 1px solid var(--oli-border-default);
+  border-radius: var(--oli-radius-lg);
+  padding: var(--oli-space-6);
+  transition: all var(--oli-transition-base);
+  backdrop-filter: blur(8px);
+}
+
+.oli-card-interactive {
+  cursor: pointer;
+}
+
+.oli-card-interactive:hover {
+  background: var(--oli-bg-card-hover);
+  border-color: var(--oli-border-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--oli-shadow-lg);
+}
+
+.oli-card-elevated {
+  background: var(--oli-bg-elevated);
+  box-shadow: var(--oli-shadow-md);
+}
+
+.oli-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--oli-space-4);
+  margin-bottom: var(--oli-space-4);
+}
+
+.oli-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--oli-text-primary);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.oli-card-description {
+  font-size: 13px;
+  color: var(--oli-text-secondary);
+  margin: var(--oli-space-1) 0 0;
+  line-height: 1.5;
+}
+
+/* ============================================================================
+   Metrics Grid
+   ============================================================================ */
+
+.oli-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--oli-space-4);
+}
+
+.oli-metric {
+  position: relative;
+  background: var(--oli-bg-card);
+  border: 1px solid var(--oli-border-default);
+  border-radius: var(--oli-radius-lg);
+  padding: var(--oli-space-5);
+  overflow: hidden;
+  transition: all var(--oli-transition-base);
+}
+
+.oli-metric:hover {
+  background: var(--oli-bg-card-hover);
+  border-color: var(--oli-border-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--oli-shadow-md);
+}
+
+.oli-metric-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--oli-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: var(--oli-space-4);
+}
+
+.oli-metric-icon-success {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--oli-accent-success);
+  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.2);
+}
+
+.oli-metric-icon-info {
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--oli-accent-primary);
+  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.2);
+}
+
+.oli-metric-icon-warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--oli-accent-warning);
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.2);
+}
+
+.oli-metric-icon-cyan {
+  background: rgba(6, 182, 212, 0.12);
+  color: var(--oli-accent-info);
+  box-shadow: inset 0 0 0 1px rgba(6, 182, 212, 0.2);
+}
+
+.oli-metric-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--oli-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--oli-space-1);
+}
+
+.oli-metric-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--oli-text-primary);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.oli-metric-trend {
+  font-size: 12px;
+  color: var(--oli-text-tertiary);
+  margin-top: var(--oli-space-2);
+}
+
+/* ============================================================================
+   Two Column Layout
+   ============================================================================ */
+
+.oli-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--oli-space-6);
+}
+
+.oli-three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--oli-space-4);
+}
+
+.oli-four-col {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--oli-space-4);
+}
+
+/* ============================================================================
+   Agent Cards
+   ============================================================================ */
+
+.oli-agent-card {
+  position: relative;
+  background: var(--oli-bg-card);
+  border: 1px solid var(--oli-border-default);
+  border-radius: var(--oli-radius-lg);
+  padding: var(--oli-space-6);
+  cursor: pointer;
+  transition: all var(--oli-transition-base);
+  overflow: hidden;
+}
+
+.oli-agent-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--agent-color, var(--oli-accent-primary));
+  opacity: 0.6;
+  transition: opacity var(--oli-transition-fast);
+}
+
+.oli-agent-card:hover {
+  background: var(--oli-bg-card-hover);
+  border-color: var(--oli-border-strong);
+  transform: translateY(-3px);
+  box-shadow: var(--oli-shadow-lg);
+}
+
+.oli-agent-card:hover::before {
+  opacity: 1;
+}
+
+.oli-agent-header {
+  display: flex;
+  align-items: center;
+  gap: var(--oli-space-3);
+  margin-bottom: var(--oli-space-4);
+}
+
+.oli-agent-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--oli-radius-md);
+  background: var(--agent-bg, rgba(99, 102, 241, 0.12));
+  color: var(--agent-color, var(--oli-accent-primary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: inset 0 0 0 1px var(--agent-border, rgba(99, 102, 241, 0.2));
+}
+
+.oli-agent-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--oli-text-primary);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.oli-agent-status {
+  font-size: 11px;
+  color: var(--oli-text-tertiary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.oli-agent-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--oli-accent-success);
+  box-shadow: 0 0 6px var(--oli-accent-success);
+}
+
+.oli-agent-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--oli-space-2);
+  margin-bottom: var(--oli-space-4);
+}
+
+.oli-agent-tag {
+  padding: 4px 10px;
+  background: var(--oli-bg-elevated);
+  border: 1px solid var(--oli-border-subtle);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--oli-text-secondary);
+}
+
+.oli-agent-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--oli-accent-primary);
+  font-weight: 600;
+  margin-top: var(--oli-space-4);
+  padding-top: var(--oli-space-4);
+  border-top: 1px solid var(--oli-border-subtle);
+}
+
+.oli-agent-cta-arrow {
+  transition: transform var(--oli-transition-fast);
+}
+
+.oli-agent-card:hover .oli-agent-cta-arrow {
+  transform: translateX(4px);
+}
+
+/* ============================================================================
+   Competence Cards
+   ============================================================================ */
+
+.oli-competences-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--oli-space-4);
+}
+
+.oli-competence {
+  background: var(--oli-bg-card);
+  border: 1px solid var(--oli-border-default);
+  border-radius: var(--oli-radius-lg);
+  padding: var(--oli-space-5);
+  transition: all var(--oli-transition-base);
+}
+
+.oli-competence:hover {
+  background: var(--oli-bg-card-hover);
+  border-color: var(--oli-border-strong);
+}
+
+.oli-competence-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--oli-space-3);
+  margin-bottom: var(--oli-space-4);
+}
+
+.oli-competence-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--oli-text-primary);
+  margin: 0;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.oli-competence-progress {
+  margin-top: var(--oli-space-3);
+}
+
+.oli-competence-progress-bar {
+  height: 6px;
+  background: var(--oli-bg-elevated);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--oli-border-subtle);
+}
+
+.oli-competence-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.oli-competence-progress-fill-success {
+  background: linear-gradient(90deg, var(--oli-accent-success), #34d399);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+}
+
+.oli-competence-progress-fill-info {
+  background: linear-gradient(90deg, var(--oli-accent-primary), #818cf8);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+}
+
+.oli-competence-progress-fill-warning {
+  background: linear-gradient(90deg, var(--oli-accent-warning), #fbbf24);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+}
+
+.oli-competence-progress-fill-neutral {
+  background: var(--oli-text-muted);
+}
+
+.oli-competence-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--oli-text-tertiary);
+  margin-top: var(--oli-space-3);
+  padding-top: var(--oli-space-3);
+  border-top: 1px solid var(--oli-border-subtle);
+}
+
+.oli-competence-level {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ============================================================================
+   Badges
+   ============================================================================ */
+
+.oli-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.oli-badge-success {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.2);
+}
+
+.oli-badge-info {
+  background: rgba(99, 102, 241, 0.12);
+  color: #818cf8;
+  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.2);
+}
+
+.oli-badge-warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.2);
+}
+
+.oli-badge-neutral {
+  background: var(--oli-bg-elevated);
+  color: var(--oli-text-tertiary);
+  box-shadow: inset 0 0 0 1px var(--oli-border-default);
+}
+
+/* ============================================================================
+   Loading State
+   ============================================================================ */
+
+.oli-loading {
+  position: fixed;
+  inset: 0;
+  background: var(--oli-bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.oli-loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--oli-border-default);
+  border-top-color: var(--oli-accent-primary);
+  border-radius: 50%;
+  animation: oli-spin 800ms linear infinite;
+}
+
+@keyframes oli-spin {
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: rotate(360deg);
   }
+}
+
+/* ============================================================================
+   Empty / Alert States
+   ============================================================================ */
+
+.oli-alert {
+  padding: var(--oli-space-4);
+  border-radius: var(--oli-radius-md);
+  font-size: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--oli-space-3);
+}
+
+.oli-alert-error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #fca5a5;
+}
+
+.oli-empty {
+  text-align: center;
+  padding: var(--oli-space-12) var(--oli-space-6);
+  color: var(--oli-text-tertiary);
+  font-size: 14px;
 }
 
 /* ============================================================================
@@ -214,22 +1079,28 @@
    ============================================================================ */
 
 @media (max-width: 1100px) {
-  .student-dashboard-container {
-    grid-template-columns: 200px 1fr;
+  .oli-dashboard {
+    grid-template-columns: 220px 1fr;
   }
 
-  .student-dashboard-main {
-    padding: 1.5rem;
-    gap: 1.5rem;
+  .oli-content {
+    padding: var(--oli-space-6);
   }
 
-  .student-sidebar {
-    padding: 1rem 0;
+  .oli-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .student-sidebar-item {
-    padding: 0.75rem 1rem;
-    font-size: 0.8125rem;
+  .oli-three-col {
+    grid-template-columns: 1fr;
+  }
+
+  .oli-hero-content {
+    grid-template-columns: 1fr;
+  }
+
+  .oli-hero-progress {
+    width: 100%;
   }
 }
 
@@ -237,106 +1108,94 @@
    Responsive — Mobile
    ============================================================================ */
 
-@media (max-width: 640px) {
-  .student-dashboard-container {
+@media (max-width: 720px) {
+  .oli-dashboard {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto 1fr;
   }
 
-  .student-dashboard-header {
-    grid-column: 1;
-    grid-row: 1;
-    padding: 1rem;
-    gap: 1rem;
+  .oli-sidebar {
+    display: none;
   }
 
-  .student-dashboard-header h1 {
-    font-size: 1rem;
-  }
-
-  .student-dashboard-header-user {
-    flex-direction: column;
-    gap: 0.5rem;
-    text-align: right;
-  }
-
-  .student-sidebar {
-    grid-row: 4;
-    grid-column: 1;
-    border-right: none;
-    border-top: 1px solid #e5e7eb;
-    padding: 0.5rem 0;
+  .oli-mobile-nav {
     display: flex;
-    overflow-x: auto;
-    overflow-y: hidden;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--oli-bg-secondary);
+    border-top: 1px solid var(--oli-border-default);
+    padding: var(--oli-space-2);
+    backdrop-filter: blur(12px);
   }
 
-  .student-sidebar nav {
-    flex-direction: row;
-    gap: 0;
-    width: 100%;
-  }
-
-  .student-sidebar-item {
+  .oli-mobile-nav-item {
     flex: 1;
-    padding: 0.75rem 0.5rem;
-    justify-content: center;
+    display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.7rem;
-    text-align: center;
+    align-items: center;
+    gap: 2px;
+    padding: var(--oli-space-2);
     border: none;
-    border-bottom: 3px solid transparent;
-  }
-
-  .student-sidebar-item:hover,
-  .student-sidebar-item.active {
-    border-bottom-color: #0052cc;
-    border-left: none;
     background: transparent;
+    color: var(--oli-text-tertiary);
+    font-size: 10px;
+    cursor: pointer;
+    border-radius: var(--oli-radius-sm);
   }
 
-  .student-sidebar-item span {
-    font-size: 1.5rem;
+  .oli-mobile-nav-item.active {
+    color: var(--oli-accent-primary);
   }
 
-  .student-dashboard-main {
-    grid-row: 3;
-    grid-column: 1;
-    padding: 1.5rem 1rem;
-    gap: 1.5rem;
+  .oli-content {
+    padding: var(--oli-space-4);
+    padding-bottom: 80px;
+    gap: var(--oli-space-4);
+  }
+
+  .oli-topbar {
+    padding: var(--oli-space-3) var(--oli-space-4);
+  }
+
+  .oli-hero {
+    padding: var(--oli-space-5);
+  }
+
+  .oli-hero-title {
+    font-size: 24px;
+  }
+
+  .oli-metrics-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--oli-space-3);
+  }
+
+  .oli-two-col,
+  .oli-three-col,
+  .oli-four-col {
+    grid-template-columns: 1fr;
+  }
+
+  .oli-metric {
+    padding: var(--oli-space-4);
+  }
+
+  .oli-metric-value {
+    font-size: 24px;
+  }
+
+  .oli-section-header {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
-/* ============================================================================
-   Loading State
-   ============================================================================ */
-
-.student-dashboard-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  gap: 1rem;
-}
-
-.student-dashboard-skeleton {
-  background: linear-gradient(
-    90deg,
-    #f0f0f0 0%,
-    #e0e0e0 50%,
-    #f0f0f0 100%
-  );
-  background-size: 200% 100%;
-  animation: loading 1.5s infinite;
-}
-
-@keyframes loading {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
+@media (min-width: 721px) {
+  .oli-mobile-nav {
+    display: none;
   }
 }
 
@@ -345,67 +1204,37 @@
    ============================================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-  .student-dashboard-section,
-  .student-sidebar-item,
-  .student-dashboard-header button {
-    animation: none !important;
-    transition: none !important;
-  }
-
-  .student-dashboard-header-status::before {
-    animation: none;
+  .oli-dashboard *,
+  .oli-dashboard *::before,
+  .oli-dashboard *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  .student-dashboard-bg {
-    background: linear-gradient(
-      135deg,
-      #1a2744 0%,
-      #0f172a 50%,
-      #151f2d 100%
-    );
-  }
-
-  .student-dashboard-header {
-    background: linear-gradient(90deg, #003d7a 0%, #001f3f 100%);
-  }
-
-  .student-sidebar {
-    background: #1a2a3a;
-    border-right-color: #334155;
-  }
-
-  .student-sidebar-item {
-    color: #cbd5e1;
-  }
-
-  .student-sidebar-item:hover {
-    background: #2a3a4a;
-    color: #93c5fd;
-  }
-
-  .student-sidebar-item.active {
-    background: #1e3a5f;
-    color: #93c5fd;
-  }
-
-  .student-dashboard-main {
-    background: transparent;
-  }
+.oli-dashboard *:focus-visible {
+  outline: 2px solid var(--oli-accent-primary);
+  outline-offset: 2px;
 }
 
-/* ============================================================================
-   Print Styles
-   ============================================================================ */
+/* Hide scrollbar pero mantener funcionalidad */
+.oli-main::-webkit-scrollbar,
+.oli-sidebar::-webkit-scrollbar {
+  width: 8px;
+}
 
-@media print {
-  .student-dashboard-header,
-  .student-sidebar {
-    display: none;
-  }
+.oli-main::-webkit-scrollbar-track,
+.oli-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
 
-  .student-dashboard-main {
-    padding: 0;
-  }
+.oli-main::-webkit-scrollbar-thumb,
+.oli-sidebar::-webkit-scrollbar-thumb {
+  background: var(--oli-border-default);
+  border-radius: 4px;
+}
+
+.oli-main::-webkit-scrollbar-thumb:hover,
+.oli-sidebar::-webkit-scrollbar-thumb:hover {
+  background: var(--oli-border-strong);
 }

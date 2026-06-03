@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import MetricsPanel from './MetricsPanel';
 
 describe('MetricsPanel Component', () => {
-  it('renders all four metric cards', () => {
+  it('renders all four metric labels', () => {
     render(<MetricsPanel />);
     expect(screen.getByText('Dominadas')).toBeInTheDocument();
     expect(screen.getByText('En Progreso')).toBeInTheDocument();
@@ -11,55 +11,36 @@ describe('MetricsPanel Component', () => {
     expect(screen.getByText('Evidencias')).toBeInTheDocument();
   });
 
-  it('displays correct metric values', () => {
-    render(
-      <MetricsPanel
-        mastered={8}
-        inProgress={3}
-        reinforcement={2}
-        evidences={25}
-      />
-    );
-    
-    // Check values by finding them in the rendered text
-    const metricValues = screen.getAllByText(/\b(8|3|2|25)\b/);
-    expect(metricValues.length).toBeGreaterThan(0);
+  it('displays correct mastered value', () => {
+    render(<MetricsPanel mastered={8} inProgress={3} reinforcement={2} evidences={25} />);
+    expect(screen.getByText('8')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByText('2')).toBeInTheDocument();
+    expect(screen.getByText('25')).toBeInTheDocument();
   });
 
-  it('uses default values when props not provided', () => {
-    render(<MetricsPanel />);
-    // Should show default values: mastered=5, inProgress=2, reinforcement=1, evidences=12
-    expect(screen.getByText('Dominadas')).toBeInTheDocument();
-  });
-
-  it('displays correct icons for each metric', () => {
+  it('uses default values of 0', () => {
     const { container } = render(<MetricsPanel />);
-    expect(container.innerHTML).toContain('✓'); // Dominadas
-    expect(container.innerHTML).toContain('⏳'); // En Progreso
-    expect(container.innerHTML).toContain('⚠'); // Refuerzo
-    expect(container.innerHTML).toContain('📋'); // Evidencias
+    const values = container.querySelectorAll('.oli-metric-value');
+    expect(values).toHaveLength(4);
+    values.forEach((v) => expect(v.textContent).toBe('0'));
   });
 
-  it('applies correct color classes to metric cards', () => {
-    const { container } = render(
-      <MetricsPanel
-        mastered={5}
-        inProgress={2}
-        reinforcement={1}
-        evidences={12}
-      />
-    );
-
-    // Check for color-related classes
-    expect(container.innerHTML).toContain('bg-green-50');
-    expect(container.innerHTML).toContain('text-green-700');
-    expect(container.innerHTML).toContain('bg-blue-50');
-    expect(container.innerHTML).toContain('bg-amber-50');
-  });
-
-  it('renders responsive grid layout', () => {
+  it('renders metric grid container', () => {
     const { container } = render(<MetricsPanel />);
-    const gridContainer = container.querySelector('div.grid');
-    expect(gridContainer).toHaveClass('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
+    expect(container.querySelector('.oli-metrics-grid')).toBeInTheDocument();
+  });
+
+  it('renders 4 metric cards', () => {
+    const { container } = render(<MetricsPanel />);
+    expect(container.querySelectorAll('.oli-metric')).toHaveLength(4);
+  });
+
+  it('applies icon variant classes', () => {
+    const { container } = render(<MetricsPanel />);
+    expect(container.querySelector('.oli-metric-icon-success')).toBeInTheDocument();
+    expect(container.querySelector('.oli-metric-icon-info')).toBeInTheDocument();
+    expect(container.querySelector('.oli-metric-icon-warning')).toBeInTheDocument();
+    expect(container.querySelector('.oli-metric-icon-cyan')).toBeInTheDocument();
   });
 });

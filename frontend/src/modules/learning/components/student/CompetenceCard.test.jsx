@@ -8,64 +8,51 @@ describe('CompetenceCard Component', () => {
     expect(screen.getByText('Variables y Tipos')).toBeInTheDocument();
   });
 
-  it('displays mastered status badge', () => {
+  it('shows mastered status badge', () => {
     render(<CompetenceCard name="Test" status="mastered" />);
     expect(screen.getByText('Dominado')).toBeInTheDocument();
   });
 
-  it('displays in_progress status badge', () => {
+  it('shows in_progress status badge', () => {
     render(<CompetenceCard name="Test" status="in_progress" />);
     expect(screen.getByText('En Progreso')).toBeInTheDocument();
   });
 
-  it('displays reinforcement status badge', () => {
+  it('shows reinforcement status badge', () => {
     render(<CompetenceCard name="Test" status="reinforcement" />);
     expect(screen.getByText('Refuerzo')).toBeInTheDocument();
   });
 
-  it('displays not_started status badge', () => {
+  it('shows not_started status badge', () => {
     render(<CompetenceCard name="Test" status="not_started" />);
     expect(screen.getByText('No Iniciado')).toBeInTheDocument();
   });
 
-  it('shows progress bar for non-mastered items', () => {
+  it('shows progress bar for in_progress', () => {
     const { container } = render(
       <CompetenceCard name="Test" status="in_progress" progress={65} />
     );
-    const progressBar = container.querySelector('[role="progressbar"]');
-    expect(progressBar).toBeInTheDocument();
+    expect(container.querySelector('[role="progressbar"]')).toBeInTheDocument();
   });
 
-  it('hides progress bar for not_started status', () => {
-    const { container } = render(
-      <CompetenceCard name="Test" status="not_started" progress={0} />
-    );
-    const progressBar = container.querySelector('[role="progressbar"]');
-    expect(progressBar).not.toBeInTheDocument();
+  it('hides progress bar for not_started', () => {
+    const { container } = render(<CompetenceCard name="Test" status="not_started" />);
+    expect(container.querySelector('[role="progressbar"]')).not.toBeInTheDocument();
   });
 
   it('displays level and evidence count', () => {
-    render(
-      <CompetenceCard 
-        name="Test" 
-        level="INTERMEDIATE" 
-        evidenceCount={3}
-      />
-    );
+    render(<CompetenceCard name="Test" level="INTERMEDIATE" evidenceCount={3} />);
     expect(screen.getByText('INTERMEDIATE')).toBeInTheDocument();
     expect(screen.getByText('3 evidencias')).toBeInTheDocument();
   });
 
-  it('displays singular "evidencia" for count of 1', () => {
+  it('uses singular form for evidence count of 1', () => {
     render(<CompetenceCard name="Test" evidenceCount={1} />);
     expect(screen.getByText('1 evidencia')).toBeInTheDocument();
   });
 
-  it('uses elevated variant for mastered status', () => {
-    const { container } = render(
-      <CompetenceCard name="Test" status="mastered" />
-    );
-    const card = container.querySelector('[role="article"]');
-    expect(card).toHaveClass('border-green-200');
+  it('applies oli-competence base class', () => {
+    const { container } = render(<CompetenceCard name="Test" />);
+    expect(container.querySelector('.oli-competence')).toBeInTheDocument();
   });
 });
